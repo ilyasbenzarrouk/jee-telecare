@@ -1,0 +1,31 @@
+Extraits des journaux réels, démarrages et connexions H2.
+
+service-beneficiaires
+2026-12-06T12:57:33.856Z  INFO 975 --- [service-beneficiaires] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v3/data/service-beneficiaires user=
+2026-12-06T12:57:39.755Z  INFO 975 --- [service-beneficiaires] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8082 (http) with context path '/'
+2026-12-06T12:57:39.836Z  INFO 975 --- [service-beneficiaires] [           main] fr.telecare.beneficiaires.Application    : Started Application in 17.903 seconds (process running for 18.951)
+service-alertes
+2026-12-06T12:57:33.388Z  INFO 976 --- [service-alertes] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v3/data/service-alertes user=
+2026-12-06T12:57:40.356Z  INFO 976 --- [service-alertes] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8083 (http) with context path '/'
+2026-12-06T12:57:40.427Z  INFO 976 --- [service-alertes] [           main] fr.telecare.alertes.Application          : Started Application in 18.5 seconds (process running for 19.543)
+service-interventions
+2026-12-06T12:57:33.923Z  INFO 977 --- [service-interventions] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v3/data/service-interventions user=
+2026-12-06T12:57:40.887Z  INFO 977 --- [service-interventions] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8084 (http) with context path '/'
+2026-12-06T12:57:40.925Z  INFO 977 --- [service-interventions] [           main] fr.telecare.interventions.Application    : Started Application in 18.938 seconds (process running for 20.039)
+service-utilisateurs
+2026-12-06T12:57:32.894Z  INFO 978 --- [service-utilisateurs] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v3/data/service-utilisateurs user=
+2026-12-06T12:57:39.007Z  INFO 978 --- [service-utilisateurs] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-06T12:57:39.057Z  INFO 978 --- [service-utilisateurs] [           main] fr.telecare.utilisateurs.Application     : Started Application in 17.208 seconds (process running for 18.171)
+service-astreintes
+2026-12-06T12:57:34.446Z  INFO 979 --- [service-astreintes] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v3/data/service-astreintes user=
+2026-12-06T12:57:39.061Z  INFO 979 --- [service-astreintes] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8086 (http) with context path '/'
+2026-12-06T12:57:39.085Z  INFO 979 --- [service-astreintes] [           main] fr.telecare.astreintes.Application       : Started Application in 17.262 seconds (process running for 18.2)
+eureka-server
+2026-12-06T12:57:20.424Z  INFO 926 --- [eureka-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8761 (http) with context path '/'
+2026-12-06T12:57:20.450Z  INFO 926 --- [eureka-server] [           main] fr.telecare.server.Application           : Started Application in 4.63 seconds (process running for 5.227)
+api-gateway
+2026-12-06T12:57:34.084Z  INFO 980 --- [api-gateway] [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 8090 (http)
+2026-12-06T12:57:34.257Z  INFO 980 --- [api-gateway] [           main] fr.telecare.gateway.Application          : Started Application in 12.328 seconds (process running for 13.37)
+config-server
+2026-12-06T12:57:14.856Z  INFO 879 --- [config-server] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8888 (http) with context path '/'
+2026-12-06T12:57:14.882Z  INFO 879 --- [config-server] [           main] fr.telecare.server.Application           : Started Application in 2.691 seconds (process running for 3.502)

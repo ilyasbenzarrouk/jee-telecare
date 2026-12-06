@@ -1,0 +1,511 @@
+V3 | Journal HTTP issu des rapports Newman fournis.
+Les octets des réponses sont décodés en UTF-8. Pour les réponses longues, le début est affiché ; les rapports JSON conservent la totalité.
+
+
+=================================================================
+01-crud.newman.json | Tele-Care V3 · CRUD
+35 requêtes, 50 assertions, 0 échec(s).
+
+
+Créer Beneficiary
+POST http://localhost:8090/api/beneficiaries
+Content-Type: application/json
+{"nom": "Malika Safran", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 201 Created (265 ms)
+{"id":1,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Beneficiary
+GET http://localhost:8090/api/beneficiaries/1
+→ 200 OK (33 ms)
+{"id":1,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, id
+
+Modifier Beneficiary
+PUT http://localhost:8090/api/beneficiaries/1
+Content-Type: application/json
+{"nom": "Malika Atelier", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 200 OK (39 ms)
+{"id":1,"nom":"Malika Atelier","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, nom
+
+DTO incomplet Beneficiary
+POST http://localhost:8090/api/beneficiaries
+Content-Type: application/json
+{}
+→ 400 Bad Request (48 ms)
+{"detail":"nom : must not be blank","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Beneficiary
+GET http://localhost:8090/api/beneficiaries/2147483647
+→ 404 Not Found (15 ms)
+{"detail":"Beneficiary introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer User
+POST http://localhost:8090/api/users
+Content-Type: application/json
+{"nom": "Sami Atlas", "email": "sami+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test", "role": "ASSISTANT", "actif": true}
+→ 201 Created (176 ms)
+{"id":1,"nom":"Sami Atlas","email":"sami+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire User
+GET http://localhost:8090/api/users/1
+→ 200 OK (27 ms)
+{"id":1,"nom":"Sami Atlas","email":"sami+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, id
+
+Modifier User
+PUT http://localhost:8090/api/users/1
+Content-Type: application/json
+{"nom": "Sami Atelier", "email": "sami+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test", "role": "ASSISTANT", "actif": true}
+→ 200 OK (30 ms)
+{"id":1,"nom":"Sami Atelier","email":"sami+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, nom
+
+DTO incomplet User
+POST http://localhost:8090/api/users
+Content-Type: application/json
+{}
+→ 400 Bad Request (33 ms)
+{"status":400,"detail":"nom : must not be blank"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu User
+GET http://localhost:8090/api/users/2147483647
+→ 404 Not Found (25 ms)
+{"status":404,"detail":"User introuvable"}
+Assertions réussies : HTTP 404
+
+Créer Contact
+POST http://localhost:8090/api/contacts
+Content-Type: application/json
+{"beneficiaryId": 1, "nom": "Nora Safran", "lien": "fille", "telephone": "0600000001", "email": "nora+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test", "confiance": true}
+→ 201 Created (316 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test","confiance":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Contact
+GET http://localhost:8090/api/contacts/1
+→ 200 OK (16 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test","confiance":true}
+Assertions réussies : HTTP 200, id
+
+Modifier Contact
+PUT http://localhost:8090/api/contacts/1
+Content-Type: application/json
+{"beneficiaryId": 1, "nom": "Nora Safran", "lien": "proche", "telephone": "0600000001", "email": "nora+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test", "confiance": true}
+→ 200 OK (29 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"proche","telephone":"0600000001","email":"nora+3ddc69d4-3ce3-49f0-b2a9-e6b1d7845812@example.test","confiance":true}
+Assertions réussies : HTTP 200, lien
+
+DTO incomplet Contact
+POST http://localhost:8090/api/contacts
+Content-Type: application/json
+{}
+→ 400 Bad Request (12 ms)
+{"detail":"lien : must not be blank","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Contact
+GET http://localhost:8090/api/contacts/2147483647
+→ 404 Not Found (11 ms)
+{"detail":"Contact introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer Protocol
+POST http://localhost:8090/api/protocols
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 2}
+→ 201 Created (153 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Protocol
+GET http://localhost:8090/api/protocols/1
+→ 200 OK (34 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, id
+
+Modifier Protocol
+PUT http://localhost:8090/api/protocols/1
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 3}
+→ 200 OK (29 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":3}
+Assertions réussies : HTTP 200, niveauPriorite
+
+DTO incomplet Protocol
+POST http://localhost:8090/api/protocols
+Content-Type: application/json
+{}
+→ 400 Bad Request (35 ms)
+{"status":400,"detail":"type : must not be blank"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Protocol
+GET http://localhost:8090/api/protocols/2147483647
+→ 404 Not Found (16 ms)
+{"status":404,"detail":"Protocol introuvable"}
+Assertions réussies : HTTP 404
+
+Créer Shift
+POST http://localhost:8090/api/shifts
+Content-Type: application/json
+{"assistantId": 1, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T20:00:00Z"}
+→ 201 Created (160 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Shift
+GET http://localhost:8090/api/shifts/1
+→ 200 OK (27 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, id
+
+Modifier Shift
+PUT http://localhost:8090/api/shifts/1
+Content-Type: application/json
+{"assistantId": 1, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T21:00:00Z"}
+→ 200 OK (33 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T21:00:00Z"}
+Assertions réussies : HTTP 200, fin
+
+DTO incomplet Shift
+POST http://localhost:8090/api/shifts
+Content-Type: application/json
+{}
+→ 400 Bad Request (36 ms)
+{"status":400,"detail":"fin : must not be null"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Shift
+GET http://localhost:8090/api/shifts/2147483647
+→ 404 Not Found (23 ms)
+{"status":404,"detail":"Shift introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Shift
+DELETE http://localhost:8090/api/shifts/1
+→ 204 No Content (23 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Shift
+GET http://localhost:8090/api/shifts/1
+→ 404 Not Found (14 ms)
+{"status":404,"detail":"Shift introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Protocol
+DELETE http://localhost:8090/api/protocols/1
+→ 204 No Content (50 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Protocol
+GET http://localhost:8090/api/protocols/1
+→ 404 Not Found (14 ms)
+{"status":404,"detail":"Protocol introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Contact
+DELETE http://localhost:8090/api/contacts/1
+→ 204 No Content (21 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Contact
+GET http://localhost:8090/api/contacts/1
+→ 404 Not Found (12 ms)
+{"detail":"Contact introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Supprimer User
+DELETE http://localhost:8090/api/users/1
+→ 204 No Content (22 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression User
+GET http://localhost:8090/api/users/1
+→ 404 Not Found (29 ms)
+{"status":404,"detail":"User introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Beneficiary
+DELETE http://localhost:8090/api/beneficiaries/1
+→ 204 No Content (14 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Beneficiary
+GET http://localhost:8090/api/beneficiaries/1
+→ 404 Not Found (10 ms)
+{"detail":"Beneficiary introuvable","status":404}
+Assertions réussies : HTTP 404
+
+=================================================================
+02-routes.newman.json | Tele-Care V3 · Découverte et routes
+18 requêtes, 36 assertions, 0 échec(s).
+
+
+Registre Eureka
+GET http://localhost:8761/eureka/apps
+→ 200 OK (54 ms)
+<applications>
+  <versions__delta>1</versions__delta>
+  <apps__hashcode>UP_6_</apps__hashcode>
+  <application>
+    <name>SERVICE-ASTREINTES</name>
+    <instance>
+      <instanceId>8b6b831e2b0d:service-astreintes:8086</instanceId>
+      <hostName>localhost</hostName>
+      <app>SERVICE-ASTREINTES</app>
+      <ipAddr>172.26.55.249</ipAddr>
+      <status>UP</status>
+      <overriddenstatus>UNKNOWN</overriddenstatus>
+      <port enabled="true">8086</port>
+      <securePort enabled="false">443</securePort>
+      <countryId>1</countryId>
+      <dataCenterInfo class="com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo">
+        <name>MyOwn</name>
+      </dataCenterInfo>
+      <leaseInfo>
+        <renewalIntervalInSecs>5</renewalIntervalInSecs>
+        <durationInSecs>90</durationInSecs>
+        <registrationTimestamp>1796561859179</registrationTimestamp>
+        <lastRenewalTimestamp>1796561953984</lastRenewalTimestamp>
+        <evictionTimestamp>0</evictionTimestamp>
+        <serviceUpTimestamp>1796561859179</serviceUpTimestamp>
+      </leaseInfo>
+      <metadata>
+        <management.port>8086</management.port>
+      </metadata>
+      <homePageUrl>http://localhost:8086/</homePageUrl>
+      <statusPageUrl>http://localhost:8086/actuator/info</statusPageUrl>
+      <healthCheckUrl>http://localhost:8086/actuator/health</healthCheckUrl>
+      <vipAddress>service-astreintes</vipAddress>
+      <secureVipAddress>service-astreintes</secureVipAddress>
+      <isCoordinatingDiscoveryServer>false</isCoordinatingDiscoveryServer>
+      <lastUpdatedTimestamp>1796561859179</lastUpdatedTimestamp>
+      <lastDirtyTimestamp>1796561859002</lastDirtyTimestamp>
+      <actionType>ADDED</actionType>
+    </instance>
+  </application>
+  <application>
+    <name>API-GATEWAY</name>
+    <instance>
+      <instanceId>8b6b831e2b0d:api-gateway:8090</instanceId>
+      <hostName>localhost</hostName>
+      <app>API-GATEWAY</app>
+      <ipAddr>172.26.55.249</ipAddr>
+      <status>UP</status>
+      <overriddenstatus>UNKNOWN</overriddenstatus>
+      <port enabled="true">8090</port>
+      <securePort enabled="false">443</securePort>
+      <countryId>1</countryId>
+      <dataCenterInfo class="com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo">
+        <name>MyOwn</name>
+      </dataCenterInfo>
+      <leaseInfo>
+        <renewalIntervalInSecs>5</renewalIntervalInSecs>
+        <durationInSecs>90</durat … [suite dans le JSON Newman]
+Assertions réussies : HTTP 200, Cinq noms enregistrés
+
+Données de routage Beneficiary
+POST http://localhost:8090/api/beneficiaries
+Content-Type: application/json
+{"nom": "Malika Safran", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 201 Created (17 ms)
+{"id":2,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage User
+POST http://localhost:8090/api/users
+Content-Type: application/json
+{"nom": "Sami Atlas", "email": "sami+05c1fdc2-2325-4895-8734-8f1d6395efac@example.test", "role": "ASSISTANT", "actif": true}
+→ 201 Created (20 ms)
+{"id":2,"nom":"Sami Atlas","email":"sami+05c1fdc2-2325-4895-8734-8f1d6395efac@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage Contact
+POST http://localhost:8090/api/contacts
+Content-Type: application/json
+{"beneficiaryId": 2, "nom": "Nora Safran", "lien": "fille", "telephone": "0600000001", "email": "nora+05c1fdc2-2325-4895-8734-8f1d6395efac@example.test", "confiance": true}
+→ 201 Created (21 ms)
+{"id":2,"beneficiaryId":2,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+05c1fdc2-2325-4895-8734-8f1d6395efac@example.test","confiance":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage Protocol
+POST http://localhost:8090/api/protocols
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 2}
+→ 201 Created (16 ms)
+{"id":2,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage Shift
+POST http://localhost:8090/api/shifts
+Content-Type: application/json
+{"assistantId": 2, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T20:00:00Z"}
+→ 201 Created (16 ms)
+{"id":2,"assistantId":2,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Alerte pour le routage
+POST http://localhost:8090/api/alerts
+Content-Type: application/json
+Idempotency-Key: 05c1fdc2-2325-4895-8734-8f1d6395efac-routesA
+{"beneficiaryId": 2, "protocolId": 2, "type": "CHUTE", "gravite": 2, "dateDeclenchement": "2030-05-10T10:00:00Z"}
+→ 201 Created (46 ms)
+{"id":1,"beneficiaryId":2,"protocolId":2,"type":"CHUTE","gravite":2,"dateDeclenchement":"2030-05-10T10:00:00Z","statut":"DECLENCHEE","compteRendu":null}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Intervention pour le routage
+POST http://localhost:8090/api/interventions
+Content-Type: application/json
+Idempotency-Key: 05c1fdc2-2325-4895-8734-8f1d6395efac-routesI
+{"alertId": 1, "assistantId": 2}
+→ 201 Created (119 ms)
+{"id":1,"alertId":1,"assistantId":2,"heureArrivee":null,"compteRendu":null,"statut":"BROUILLON"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Accès direct Beneficiary
+GET http://localhost:8082/api/beneficiaries/2
+→ 200 OK (16 ms)
+{"id":2,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Beneficiary
+GET http://localhost:8090/api/beneficiaries/2
+→ 200 OK (16 ms)
+{"id":2,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct Protocol
+GET http://localhost:8083/api/protocols/2
+→ 200 OK (8 ms)
+{"id":2,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Protocol
+GET http://localhost:8090/api/protocols/2
+→ 200 OK (12 ms)
+{"id":2,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct Intervention
+GET http://localhost:8084/api/interventions/1
+→ 200 OK (60 ms)
+{"id":1,"alertId":1,"assistantId":2,"heureArrivee":null,"compteRendu":null,"statut":"BROUILLON"}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Intervention
+GET http://localhost:8090/api/interventions/1
+→ 200 OK (26 ms)
+{"id":1,"alertId":1,"assistantId":2,"heureArrivee":null,"compteRendu":null,"statut":"BROUILLON"}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct User
+GET http://localhost:8081/api/users/2
+→ 200 OK (23 ms)
+{"id":2,"nom":"Sami Atlas","email":"sami+05c1fdc2-2325-4895-8734-8f1d6395efac@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway User
+GET http://localhost:8090/api/users/2
+→ 200 OK (30 ms)
+{"id":2,"nom":"Sami Atlas","email":"sami+05c1fdc2-2325-4895-8734-8f1d6395efac@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct Shift
+GET http://localhost:8086/api/shifts/2
+→ 200 OK (8 ms)
+{"id":2,"assistantId":2,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Shift
+GET http://localhost:8090/api/shifts/2
+→ 200 OK (18 ms)
+{"id":2,"assistantId":2,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, Données identiques
+
+=================================================================
+03-config.newman.json | Tele-Care V3 · Configuration
+12 requêtes, 30 assertions, 0 échec(s).
+
+
+Sources Git service-beneficiaires
+GET http://localhost:8888/service-beneficiaires/default
+→ 200 OK (56 ms)
+{"name":"service-beneficiaires","profiles":["default"],"label":null,"version":"1044dd35102e52bffb73c3ccdfc6c2d99a4f8cba","state":null,"propertySources":[{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//service-beneficiaires.properties","source":{"spring.datasource.url":"jdbc:h2:file:${TELE_DATA_DIR:./data}/service-beneficiaires","spring.jpa.hibernate.ddl-auto":"update","spring.jpa.defer-datasource-initialization":"true","spring.sql.init.mode":"always","spring.jpa.open-in-view":"false","spring.datasource.hikari.maximum-pool-size":"8","spring.jackson.deserialization.fail-on-unknown-properties":"true","eureka.client.service-url.defaultZone":"${EUREKA_URL:http://localhost:8761/eureka/}","eureka.instance.prefer-ip-address":"false","eureka.instance.hostname":"${INSTANCE_HOST:localhost}","eureka.client.registry-fetch-interval-seconds":"3","eureka.client.initial-instance-info-replication-interval-seconds":"2","eureka.instance.lease-renewal-interval-in-seconds":"5","spring.cloud.loadbalancer.cache.ttl":"3s","telecare.mission":"service-beneficiaires"}},{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//application.properties","source":{"telecare.site":"Maison Safran V3","management.endpoints.web.exposure.include":"health,info","management.health.mail.enabled":"false"}}]}
+Assertions réussies : HTTP 200, Source spécifique et globale
+
+Valeurs chargées service-beneficiaires
+GET http://localhost:8082/preuve/config
+→ 200 OK (18 ms)
+{"mission":"service-beneficiaires","site":"Maison Safran V3"}
+Assertions réussies : HTTP 200, mission, site
+
+Sources Git service-alertes
+GET http://localhost:8888/service-alertes/default
+→ 200 OK (27 ms)
+{"name":"service-alertes","profiles":["default"],"label":null,"version":"1044dd35102e52bffb73c3ccdfc6c2d99a4f8cba","state":null,"propertySources":[{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//service-alertes.properties","source":{"spring.datasource.url":"jdbc:h2:file:${TELE_DATA_DIR:./data}/service-alertes","spring.jpa.hibernate.ddl-auto":"update","spring.jpa.defer-datasource-initialization":"true","spring.sql.init.mode":"always","spring.jpa.open-in-view":"false","spring.datasource.hikari.maximum-pool-size":"8","spring.jackson.deserialization.fail-on-unknown-properties":"true","eureka.client.service-url.defaultZone":"${EUREKA_URL:http://localhost:8761/eureka/}","eureka.instance.prefer-ip-address":"false","eureka.instance.hostname":"${INSTANCE_HOST:localhost}","eureka.client.registry-fetch-interval-seconds":"3","eureka.client.initial-instance-info-replication-interval-seconds":"2","eureka.instance.lease-renewal-interval-in-seconds":"5","spring.cloud.loadbalancer.cache.ttl":"3s","telecare.mission":"service-alertes"}},{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//application.properties","source":{"telecare.site":"Maison Safran V3","management.endpoints.web.exposure.include":"health,info","management.health.mail.enabled":"false"}}]}
+Assertions réussies : HTTP 200, Source spécifique et globale
+
+Valeurs chargées service-alertes
+GET http://localhost:8083/preuve/config
+→ 200 OK (16 ms)
+{"mission":"service-alertes","site":"Maison Safran V3"}
+Assertions réussies : HTTP 200, mission, site
+
+Sources Git service-interventions
+GET http://localhost:8888/service-interventions/default
+→ 200 OK (31 ms)
+{"name":"service-interventions","profiles":["default"],"label":null,"version":"1044dd35102e52bffb73c3ccdfc6c2d99a4f8cba","state":null,"propertySources":[{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//service-interventions.properties","source":{"spring.datasource.url":"jdbc:h2:file:${TELE_DATA_DIR:./data}/service-interventions","spring.jpa.hibernate.ddl-auto":"update","spring.jpa.defer-datasource-initialization":"true","spring.sql.init.mode":"always","spring.jpa.open-in-view":"false","spring.datasource.hikari.maximum-pool-size":"8","spring.jackson.deserialization.fail-on-unknown-properties":"true","eureka.client.service-url.defaultZone":"${EUREKA_URL:http://localhost:8761/eureka/}","eureka.instance.prefer-ip-address":"false","eureka.instance.hostname":"${INSTANCE_HOST:localhost}","eureka.client.registry-fetch-interval-seconds":"3","eureka.client.initial-instance-info-replication-interval-seconds":"2","eureka.instance.lease-renewal-interval-in-seconds":"5","spring.cloud.loadbalancer.cache.ttl":"3s","telecare.mission":"service-interventions"}},{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//application.properties","source":{"telecare.site":"Maison Safran V3","management.endpoints.web.exposure.include":"health,info","management.health.mail.enabled":"false"}}]}
+Assertions réussies : HTTP 200, Source spécifique et globale
+
+Valeurs chargées service-interventions
+GET http://localhost:8084/preuve/config
+→ 200 OK (19 ms)
+{"mission":"service-interventions","site":"Maison Safran V3"}
+Assertions réussies : HTTP 200, mission, site
+
+Sources Git service-utilisateurs
+GET http://localhost:8888/service-utilisateurs/default
+→ 200 OK (34 ms)
+{"name":"service-utilisateurs","profiles":["default"],"label":null,"version":"1044dd35102e52bffb73c3ccdfc6c2d99a4f8cba","state":null,"propertySources":[{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//service-utilisateurs.properties","source":{"spring.datasource.url":"jdbc:h2:file:${TELE_DATA_DIR:./data}/service-utilisateurs","spring.jpa.hibernate.ddl-auto":"update","spring.jpa.defer-datasource-initialization":"true","spring.sql.init.mode":"always","spring.jpa.open-in-view":"false","spring.datasource.hikari.maximum-pool-size":"8","spring.jackson.deserialization.fail-on-unknown-properties":"true","eureka.client.service-url.defaultZone":"${EUREKA_URL:http://localhost:8761/eureka/}","eureka.instance.prefer-ip-address":"false","eureka.instance.hostname":"${INSTANCE_HOST:localhost}","eureka.client.registry-fetch-interval-seconds":"3","eureka.client.initial-instance-info-replication-interval-seconds":"2","eureka.instance.lease-renewal-interval-in-seconds":"5","spring.cloud.loadbalancer.cache.ttl":"3s","telecare.mission":"service-utilisateurs"}},{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//application.properties","source":{"telecare.site":"Maison Safran V3","management.endpoints.web.exposure.include":"health,info","management.health.mail.enabled":"false"}}]}
+Assertions réussies : HTTP 200, Source spécifique et globale
+
+Valeurs chargées service-utilisateurs
+GET http://localhost:8081/preuve/config
+→ 200 OK (13 ms)
+{"mission":"service-utilisateurs","site":"Maison Safran V3"}
+Assertions réussies : HTTP 200, mission, site
+
+Sources Git service-astreintes
+GET http://localhost:8888/service-astreintes/default
+→ 200 OK (18 ms)
+{"name":"service-astreintes","profiles":["default"],"label":null,"version":"1044dd35102e52bffb73c3ccdfc6c2d99a4f8cba","state":null,"propertySources":[{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//service-astreintes.properties","source":{"spring.datasource.url":"jdbc:h2:file:${TELE_DATA_DIR:./data}/service-astreintes","spring.jpa.hibernate.ddl-auto":"update","spring.jpa.defer-datasource-initialization":"true","spring.sql.init.mode":"always","spring.jpa.open-in-view":"false","spring.datasource.hikari.maximum-pool-size":"8","spring.jackson.deserialization.fail-on-unknown-properties":"true","eureka.client.service-url.defaultZone":"${EUREKA_URL:http://localhost:8761/eureka/}","eureka.instance.prefer-ip-address":"false","eureka.instance.hostname":"${INSTANCE_HOST:localhost}","eureka.client.registry-fetch-interval-seconds":"3","eureka.client.initial-instance-info-replication-interval-seconds":"2","eureka.instance.lease-renewal-interval-in-seconds":"5","spring.cloud.loadbalancer.cache.ttl":"3s","telecare.mission":"service-astreintes"}},{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//application.properties","source":{"telecare.site":"Maison Safran V3","management.endpoints.web.exposure.include":"health,info","management.health.mail.enabled":"false"}}]}
+Assertions réussies : HTTP 200, Source spécifique et globale
+
+Valeurs chargées service-astreintes
+GET http://localhost:8086/preuve/config
+→ 200 OK (16 ms)
+{"mission":"service-astreintes","site":"Maison Safran V3"}
+Assertions réussies : HTTP 200, mission, site
+
+Sources Git api-gateway
+GET http://localhost:8888/api-gateway/default
+→ 200 OK (32 ms)
+{"name":"api-gateway","profiles":["default"],"label":null,"version":"1044dd35102e52bffb73c3ccdfc6c2d99a4f8cba","state":null,"propertySources":[{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//api-gateway.properties","source":{"eureka.client.service-url.defaultZone":"${EUREKA_URL:http://localhost:8761/eureka/}","eureka.instance.prefer-ip-address":"false","eureka.instance.hostname":"${INSTANCE_HOST:localhost}","eureka.client.registry-fetch-interval-seconds":"3","eureka.client.initial-instance-info-replication-interval-seconds":"2","eureka.instance.lease-renewal-interval-in-seconds":"5","spring.cloud.loadbalancer.cache.ttl":"3s","spring.cloud.gateway.routes[0].id":"service-beneficiaires","spring.cloud.gateway.routes[0].uri":"lb://service-beneficiaires","spring.cloud.gateway.routes[0].predicates[0]":"Path=/api/beneficiaries/**,/api/contacts/**","spring.cloud.gateway.routes[1].id":"service-alertes","spring.cloud.gateway.routes[1].uri":"lb://service-alertes","spring.cloud.gateway.routes[1].predicates[0]":"Path=/api/protocols/**,/api/alerts/**","spring.cloud.gateway.routes[2].id":"service-interventions","spring.cloud.gateway.routes[2].uri":"lb://service-interventions","spring.cloud.gateway.routes[2].predicates[0]":"Path=/api/interventions/**","spring.cloud.gateway.routes[3].id":"service-utilisateurs","spring.cloud.gateway.routes[3].uri":"lb://service-utilisateurs","spring.cloud.gateway.routes[3].predicates[0]":"Path=/api/users/**","spring.cloud.gateway.routes[4].id":"service-astreintes","spring.cloud.gateway.routes[4].uri":"lb://service-astreintes","spring.cloud.gateway.routes[4].predicates[0]":"Path=/api/shifts/**","telecare.mission":"api-gateway"}},{"name":"file:///workspace/scratch/78535bb310f0/Tele-Care/jalon_3/config-repo//application.properties","source":{"telecare.site":"Maison Safran V3","management.endpoints.web.exposure.include":"health,info","management.health.mail.enabled":"false"}}]}
+Assertions réussies : HTTP 200, Source spécifique et globale
+
+Valeurs chargées api-gateway
+GET http://localhost:8090/preuve/config
+→ 200 OK (37 ms)
+{"site":"Maison Safran V3","mission":"api-gateway"}
+Assertions réussies : HTTP 200, mission, site
