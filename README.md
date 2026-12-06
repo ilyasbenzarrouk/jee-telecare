@@ -2,11 +2,12 @@
 
 Une bénéficiaire signale une chute. La permanence retrouve son dossier et son contact de confiance, vérifie le protocole, puis affecte un assistant disponible. Son arrivée et son compte rendu mettent fin à l’intervention. Le contact reçoit un avis à la prise en charge et un autre à la résolution. Tous les exemples sont fictifs.
 
-**Version disponible dans cet instantané Git : Conception (v0.0).** Chaque répertoire contient son propre projet. Pour la soutenance finale, ouvrir `jalon_6/pom.xml` dans IntelliJ. Pour la conception, ouvrir [le modèle métier](jalon_init/diagrammes/classes.svg) et [l’architecture cible](jalon_init/diagrammes/architecture.svg) dans un navigateur.
+**Version disponible dans cet instantané Git : Services métier et bases isolées (v1.0).** Chaque répertoire contient son propre projet. Pour la soutenance finale, ouvrir `jalon_6/pom.xml` dans IntelliJ. Pour la conception, ouvrir [le modèle métier](jalon_init/diagrammes/classes.svg) et [l’architecture cible](jalon_init/diagrammes/architecture.svg) dans un navigateur.
 
 | Jalon | Contenu | Dossier |
 |---|---|---|
 | Init | Conception | [jalon_init](jalon_init/README.md) |
+| V1 | Services métier et bases isolées | [jalon_1](jalon_1/README.md) |
 
 ## Repères métier
 

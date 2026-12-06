@@ -1,0 +1,22 @@
+Extraits des journaux réels, démarrages et connexions H2.
+
+service-beneficiaires
+2026-12-06T12:59:41.451Z  INFO 2142 --- [service-beneficiaires] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v1/data/service-beneficiaires user=
+2026-12-06T12:59:44.824Z  INFO 2142 --- [service-beneficiaires] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8082 (http) with context path '/'
+2026-12-06T12:59:44.835Z  INFO 2142 --- [service-beneficiaires] [           main] fr.telecare.beneficiaires.Application    : Started Application in 14.623 seconds (process running for 16.769)
+service-alertes
+2026-12-06T12:59:40.051Z  INFO 2144 --- [service-alertes] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v1/data/service-alertes user=
+2026-12-06T12:59:44.210Z  INFO 2144 --- [service-alertes] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8083 (http) with context path '/'
+2026-12-06T12:59:44.252Z  INFO 2144 --- [service-alertes] [           main] fr.telecare.alertes.Application          : Started Application in 14.557 seconds (process running for 16.174)
+service-interventions
+2026-12-06T12:59:41.609Z  INFO 2146 --- [service-interventions] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v1/data/service-interventions user=
+2026-12-06T12:59:44.959Z  INFO 2146 --- [service-interventions] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8084 (http) with context path '/'
+2026-12-06T12:59:44.973Z  INFO 2146 --- [service-interventions] [           main] fr.telecare.interventions.Application    : Started Application in 14.82 seconds (process running for 16.894)
+service-utilisateurs
+2026-12-06T12:59:40.109Z  INFO 2147 --- [service-utilisateurs] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v1/data/service-utilisateurs user=
+2026-12-06T12:59:43.956Z  INFO 2147 --- [service-utilisateurs] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-06T12:59:43.983Z  INFO 2147 --- [service-utilisateurs] [           main] fr.telecare.utilisateurs.Application     : Started Application in 13.407 seconds (process running for 15.9)
+service-astreintes
+2026-12-06T12:59:39.677Z  INFO 2150 --- [service-astreintes] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/workspace/scratch/78535bb310f0/work/final-v1/data/service-astreintes user=
+2026-12-06T12:59:44.425Z  INFO 2150 --- [service-astreintes] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8086 (http) with context path '/'
+2026-12-06T12:59:44.448Z  INFO 2150 --- [service-astreintes] [           main] fr.telecare.astreintes.Application       : Started Application in 14.864 seconds (process running for 16.358)

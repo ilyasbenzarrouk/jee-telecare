@@ -1,0 +1,248 @@
+V1 | Journal HTTP issu des rapports Newman fournis.
+Les octets des réponses sont décodés en UTF-8. Pour les réponses longues, le début est affiché ; les rapports JSON conservent la totalité.
+
+
+=================================================================
+01-crud.newman.json | Tele-Care V1 · CRUD
+35 requêtes, 50 assertions, 0 échec(s).
+
+
+Créer Beneficiary
+POST http://localhost:8082/api/beneficiaries
+Content-Type: application/json
+{"nom": "Malika Safran", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 201 Created (202 ms)
+{"id":1,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Beneficiary
+GET http://localhost:8082/api/beneficiaries/1
+→ 200 OK (33 ms)
+{"id":1,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, id
+
+Modifier Beneficiary
+PUT http://localhost:8082/api/beneficiaries/1
+Content-Type: application/json
+{"nom": "Malika Atelier", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 200 OK (22 ms)
+{"id":1,"nom":"Malika Atelier","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, nom
+
+DTO incomplet Beneficiary
+POST http://localhost:8082/api/beneficiaries
+Content-Type: application/json
+{}
+→ 400 Bad Request (24 ms)
+{"detail":"adresse : must not be blank","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Beneficiary
+GET http://localhost:8082/api/beneficiaries/2147483647
+→ 404 Not Found (15 ms)
+{"detail":"Beneficiary introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer User
+POST http://localhost:8081/api/users
+Content-Type: application/json
+{"nom": "Sami Atlas", "email": "sami+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test", "role": "ASSISTANT", "actif": true}
+→ 201 Created (208 ms)
+{"id":1,"nom":"Sami Atlas","email":"sami+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire User
+GET http://localhost:8081/api/users/1
+→ 200 OK (39 ms)
+{"id":1,"nom":"Sami Atlas","email":"sami+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, id
+
+Modifier User
+PUT http://localhost:8081/api/users/1
+Content-Type: application/json
+{"nom": "Sami Atelier", "email": "sami+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test", "role": "ASSISTANT", "actif": true}
+→ 200 OK (24 ms)
+{"id":1,"nom":"Sami Atelier","email":"sami+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, nom
+
+DTO incomplet User
+POST http://localhost:8081/api/users
+Content-Type: application/json
+{}
+→ 400 Bad Request (24 ms)
+{"detail":"actif : must not be null","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu User
+GET http://localhost:8081/api/users/2147483647
+→ 404 Not Found (10 ms)
+{"detail":"User introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer Contact
+POST http://localhost:8082/api/contacts
+Content-Type: application/json
+{"beneficiaryId": 1, "nom": "Nora Safran", "lien": "fille", "telephone": "0600000001", "email": "nora+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test", "confiance": true}
+→ 201 Created (362 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test","confiance":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Contact
+GET http://localhost:8082/api/contacts/1
+→ 200 OK (8 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test","confiance":true}
+Assertions réussies : HTTP 200, id
+
+Modifier Contact
+PUT http://localhost:8082/api/contacts/1
+Content-Type: application/json
+{"beneficiaryId": 1, "nom": "Nora Safran", "lien": "proche", "telephone": "0600000001", "email": "nora+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test", "confiance": true}
+→ 200 OK (20 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"proche","telephone":"0600000001","email":"nora+f1a401c2-dcbb-4ae3-9c3a-864188ed7231@example.test","confiance":true}
+Assertions réussies : HTTP 200, lien
+
+DTO incomplet Contact
+POST http://localhost:8082/api/contacts
+Content-Type: application/json
+{}
+→ 400 Bad Request (5 ms)
+{"detail":"beneficiaryId : must not be null","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Contact
+GET http://localhost:8082/api/contacts/2147483647
+→ 404 Not Found (13 ms)
+{"detail":"Contact introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer Protocol
+POST http://localhost:8083/api/protocols
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 2}
+→ 201 Created (183 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Protocol
+GET http://localhost:8083/api/protocols/1
+→ 200 OK (39 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, id
+
+Modifier Protocol
+PUT http://localhost:8083/api/protocols/1
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 3}
+→ 200 OK (25 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":3}
+Assertions réussies : HTTP 200, niveauPriorite
+
+DTO incomplet Protocol
+POST http://localhost:8083/api/protocols
+Content-Type: application/json
+{}
+→ 400 Bad Request (45 ms)
+{"status":400,"detail":"type : must not be blank"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Protocol
+GET http://localhost:8083/api/protocols/2147483647
+→ 404 Not Found (9 ms)
+{"status":404,"detail":"Protocol introuvable"}
+Assertions réussies : HTTP 404
+
+Créer Shift
+POST http://localhost:8086/api/shifts
+Content-Type: application/json
+{"assistantId": 1, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T20:00:00Z"}
+→ 201 Created (213 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Shift
+GET http://localhost:8086/api/shifts/1
+→ 200 OK (50 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, id
+
+Modifier Shift
+PUT http://localhost:8086/api/shifts/1
+Content-Type: application/json
+{"assistantId": 1, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T21:00:00Z"}
+→ 200 OK (35 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T21:00:00Z"}
+Assertions réussies : HTTP 200, fin
+
+DTO incomplet Shift
+POST http://localhost:8086/api/shifts
+Content-Type: application/json
+{}
+→ 400 Bad Request (32 ms)
+{"status":400,"detail":"assistantId : must not be null"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Shift
+GET http://localhost:8086/api/shifts/2147483647
+→ 404 Not Found (10 ms)
+{"status":404,"detail":"Shift introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Shift
+DELETE http://localhost:8086/api/shifts/1
+→ 204 No Content (15 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Shift
+GET http://localhost:8086/api/shifts/1
+→ 404 Not Found (7 ms)
+{"status":404,"detail":"Shift introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Protocol
+DELETE http://localhost:8083/api/protocols/1
+→ 204 No Content (115 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Protocol
+GET http://localhost:8083/api/protocols/1
+→ 404 Not Found (9 ms)
+{"status":404,"detail":"Protocol introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Contact
+DELETE http://localhost:8082/api/contacts/1
+→ 204 No Content (14 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Contact
+GET http://localhost:8082/api/contacts/1
+→ 404 Not Found (10 ms)
+{"detail":"Contact introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Supprimer User
+DELETE http://localhost:8081/api/users/1
+→ 204 No Content (29 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression User
+GET http://localhost:8081/api/users/1
+→ 404 Not Found (9 ms)
+{"detail":"User introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Supprimer Beneficiary
+DELETE http://localhost:8082/api/beneficiaries/1
+→ 204 No Content (10 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Beneficiary
+GET http://localhost:8082/api/beneficiaries/1
+→ 404 Not Found (7 ms)
+{"detail":"Beneficiary introuvable","status":404}
+Assertions réussies : HTTP 404
