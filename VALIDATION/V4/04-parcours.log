@@ -1,0 +1,219 @@
+(node:653) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V4 · Parcours clinique et refus
+
+Root Préparer Beneficiary
+  POST http://localhost:8090/api/beneficiaries [201 Created, 255B, 41ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Préparer Contact
+  POST http://localhost:8090/api/contacts [201 Created, 289B, 20ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Préparer User
+  POST http://localhost:8090/api/users [201 Created, 245B, 25ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Préparer Shift
+  POST http://localhost:8090/api/shifts [201 Created, 205B, 22ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Préparer Protocol
+  POST http://localhost:8090/api/protocols [201 Created, 199B, 15ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Refuser un bénéficiaire inconnu
+  POST http://localhost:8090/api/alerts [422 Unprocessable Entity, 199B, 41ms]
+  Pass  HTTP 422
+
+Root Refuser un protocole incompatible
+  POST http://localhost:8090/api/alerts [422 Unprocessable Entity, 195B, 21ms]
+  Pass  HTTP 422
+
+Root Refuser un bénéficiaire sans contact
+  POST http://localhost:8090/api/beneficiaries [201 Created, 255B, 20ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Le contact de confiance est obligatoire
+  POST http://localhost:8090/api/alerts [422 Unprocessable Entity, 189B, 42ms]
+  Pass  HTTP 422
+
+Root Créer une alerte de travail
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 40ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Modifier sa gravité
+  PUT http://localhost:8090/api/alerts/2 [200 OK, 268B, 57ms]
+  Pass  HTTP 200
+  Pass  gravite
+
+Root Revalider un bénéficiaire modifié
+  PUT http://localhost:8090/api/alerts/2 [422 Unprocessable Entity, 199B, 33ms]
+  Pass  HTTP 422
+
+Root Supprimer cette alerte libre
+  DELETE http://localhost:8090/api/alerts/2 [204 No Content, 64B, 28ms]
+  Pass  HTTP 204
+
+Root Vérifier sa suppression
+  GET http://localhost:8090/api/alerts/2 [404 Not Found, 166B, 13ms]
+  Pass  HTTP 404
+
+Root Déclencher
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 36ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+  Pass  statut
+
+Root Rejouer la création
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 13ms]
+  Pass  HTTP 201
+  Pass  id
+
+Root Même clé et contenu différent
+  POST http://localhost:8090/api/alerts [409 Conflict, 191B, 10ms]
+  Pass  HTTP 409
+
+Root Refuser la résolution prématurée
+  POST http://localhost:8090/api/alerts/3/resolve [409 Conflict, 168B, 18ms]
+  Pass  HTTP 409
+
+Root Refuser une alerte inconnue
+  POST http://localhost:8090/api/interventions [422 Unprocessable Entity, 193B, 33ms]
+  Pass  HTTP 422
+
+Root Désactiver Sami
+  PUT http://localhost:8090/api/users/3 [200 OK, 241B, 12ms]
+  Pass  HTTP 200
+
+Root Refuser assistant inactif
+  POST http://localhost:8090/api/interventions [422 Unprocessable Entity, 182B, 38ms]
+  Pass  HTTP 422
+
+Root Modifier le rôle
+  PUT http://localhost:8090/api/users/3 [200 OK, 243B, 12ms]
+  Pass  HTTP 200
+
+Root Refuser coordinateur
+  POST http://localhost:8090/api/interventions [422 Unprocessable Entity, 182B, 36ms]
+  Pass  HTTP 422
+
+Root Réactiver assistant
+  PUT http://localhost:8090/api/users/3 [200 OK, 240B, 11ms]
+  Pass  HTTP 200
+
+Root Décaler le créneau
+  PUT http://localhost:8090/api/shifts/3 [200 OK, 200B, 21ms]
+  Pass  HTTP 200
+
+Root Refuser assistant hors astreinte
+  POST http://localhost:8090/api/interventions [422 Unprocessable Entity, 213B, 47ms]
+  Pass  HTTP 422
+
+Root Rétablir astreinte
+  PUT http://localhost:8090/api/shifts/3 [200 OK, 200B, 14ms]
+  Pass  HTTP 200
+
+Root Préparer un brouillon
+  POST http://localhost:8090/api/interventions/drafts [201 Created, 217B, 47ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Modifier le brouillon
+  PUT http://localhost:8090/api/interventions/2 [200 OK, 212B, 38ms]
+  Pass  HTTP 200
+
+Root Revalider assistant modifié
+  PUT http://localhost:8090/api/interventions/2 [422 Unprocessable Entity, 198B, 31ms]
+  Pass  HTTP 422
+
+Root Supprimer le brouillon
+  DELETE http://localhost:8090/api/interventions/2 [204 No Content, 64B, 16ms]
+  Pass  HTTP 204
+
+Root Vérifier suppression du brouillon
+  GET http://localhost:8090/api/interventions/2 [404 Not Found, 173B, 9ms]
+  Pass  HTTP 404
+
+Root Affecter
+  POST http://localhost:8090/api/interventions [201 Created, 216B, 67ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+  Pass  statut
+
+Root Rejouer affectation
+  POST http://localhost:8090/api/interventions [201 Created, 216B, 12ms]
+  Pass  HTTP 201
+  Pass  id
+
+Root Conflit sur clé intervention
+  POST http://localhost:8090/api/interventions [409 Conflict, 191B, 11ms]
+  Pass  HTTP 409
+
+Root Refuser double affectation
+  POST http://localhost:8090/api/interventions [409 Conflict, 172B, 96ms]
+  Pass  HTTP 409
+
+Root Lire le dossier enrichi
+  GET http://localhost:8090/api/alerts/3/detail [200 OK, 1.03kB, 316ms]
+  Pass  HTTP 200
+  Pass  source
+  Pass  dossier.alerte.statut
+  Pass  dossier.beneficiaire.id
+  Pass  dossier.assistant.id
+  Pass  dossier.intervention.id
+  Pass  dossier.protocole.id
+  Pass  Contact correspondant
+
+Root Refuser clôture avant arrivée
+  POST http://localhost:8090/api/interventions/3/close [409 Conflict, 175B, 27ms]
+  Pass  HTTP 409
+
+Root Refuser résolution avant clôture
+  POST http://localhost:8090/api/alerts/3/resolve [409 Conflict, 175B, 26ms]
+  Pass  HTTP 409
+
+Root Enregistrer arrivée
+  POST http://localhost:8090/api/interventions/3/arrive [200 OK, 230B, 37ms]
+  Pass  HTTP 200
+  Pass  statut
+
+Root Clôturer
+  POST http://localhost:8090/api/interventions/3/close [200 OK, 266B, 50ms]
+  Pass  HTTP 200
+  Pass  statut
+
+Root Résolution confirmée
+  GET http://localhost:8090/api/alerts/3/detail [200 OK, 1.11kB, 52ms]
+  Pass  HTTP 200
+  Pass  dossier.alerte.statut
+  Pass  dossier.alerte.compteRendu
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                42 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                42 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                68 |                0 |
+------------------------------------------------------------------
+| total run duration: 2.1s                                       |
+------------------------------------------------------------------
+| total data received: 5.41kB (approx)                           |
+------------------------------------------------------------------
+| average response time: 37ms [min: 9ms, max: 316ms, s.d.: 47ms] |
+------------------------------------------------------------------

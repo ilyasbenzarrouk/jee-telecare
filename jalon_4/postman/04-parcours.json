@@ -1,0 +1,1179 @@
+{
+  "info": {
+    "name": "Tele-Care V4 · Parcours clinique et refus",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Préparer Beneficiary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/beneficiaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Malika Safran\", \"age\": 78, \"adresse\": \"12 rue des Orangers (fictive)\", \"pathologie\": \"Suivi fictif\", \"telephone\": \"0600000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.environment.set(\"run\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "pm.environment.set(\"missing\", 2147483647);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idB\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Préparer Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/contacts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"nom\": \"Nora Safran\", \"lien\": \"fille\", \"telephone\": \"0600000001\", \"email\": \"nora+{{run}}@example.test\", \"confiance\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idC\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Préparer User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atlas\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"ASSISTANT\", \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idU\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Préparer Shift",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assistantId\": {{idU}}, \"debut\": \"2030-05-10T08:00:00Z\", \"fin\": \"2030-05-10T20:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idS\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Préparer Protocol",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/protocols",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\": \"CHUTE\", \"etapes\": \"Appeler puis accompagner\", \"niveauPriorite\": 2}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idP\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser un bénéficiaire inconnu",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-badB"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{missing}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser un protocole incompatible",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-badP"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"MALAISE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser un bénéficiaire sans contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/beneficiaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Malika Safran\", \"age\": 78, \"adresse\": \"12 rue des Orangers (fictive)\", \"pathologie\": \"Suivi fictif\", \"telephone\": \"0600000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idSansContact\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Le contact de confiance est obligatoire",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-noContact"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idSansContact}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer une alerte de travail",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-temp"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idTmp\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier sa gravité",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts/{{idTmp}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 3, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"gravite\", () => { pm.expect(pm.response.json().gravite).to.eql(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revalider un bénéficiaire modifié",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts/{{idTmp}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{missing}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer cette alerte libre",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idTmp}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier sa suppression",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idTmp}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Déclencher",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-alerte"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idA\", pm.response.json().id);",
+              "pm.test(\"statut\", () => { pm.expect(pm.response.json().statut).to.eql(\"DECLENCHEE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejouer la création",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-alerte"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idA\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Même clé et contenu différent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-alerte"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 4, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser la résolution prématurée",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/resolve"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser une alerte inconnue",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-badA"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{missing}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Désactiver Sami",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users/{{idU}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atlas\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"ASSISTANT\", \"actif\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser assistant inactif",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-inactif"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier le rôle",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users/{{idU}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atlas\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"COORDINATEUR\", \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser coordinateur",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-role"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Réactiver assistant",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users/{{idU}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atlas\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"ASSISTANT\", \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Décaler le créneau",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts/{{idS}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assistantId\": {{idU}}, \"debut\": \"2030-05-10T11:00:00Z\", \"fin\": \"2030-05-10T20:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser assistant hors astreinte",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-off"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rétablir astreinte",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts/{{idS}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assistantId\": {{idU}}, \"debut\": \"2030-05-10T08:00:00Z\", \"fin\": \"2030-05-10T20:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Préparer un brouillon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-draft"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/drafts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idD\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier le brouillon",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idD}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revalider assistant modifié",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idD}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{missing}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer le brouillon",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/interventions/{{idD}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier suppression du brouillon",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/interventions/{{idD}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Affecter",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-intervention"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idI\", pm.response.json().id);",
+              "pm.test(\"statut\", () => { pm.expect(pm.response.json().statut).to.eql(\"AFFECTEE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejouer affectation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-intervention"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idI\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conflit sur clé intervention",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-intervention"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{missing}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser double affectation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-double"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lire le dossier enrichi",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"source\", () => { pm.expect(pm.response.json().source).to.eql(\"DIRECT\"); });",
+              "pm.test(\"dossier.alerte.statut\", () => { pm.expect(pm.response.json().dossier.alerte.statut).to.eql(\"PRISE_EN_CHARGE\"); });",
+              "pm.test(\"dossier.beneficiaire.id\", () => { pm.expect(pm.response.json().dossier.beneficiaire.id).to.eql(Number(pm.environment.get(\"idB\"))); });",
+              "pm.test(\"dossier.assistant.id\", () => { pm.expect(pm.response.json().dossier.assistant.id).to.eql(Number(pm.environment.get(\"idU\"))); });",
+              "pm.test(\"dossier.intervention.id\", () => { pm.expect(pm.response.json().dossier.intervention.id).to.eql(Number(pm.environment.get(\"idI\"))); });",
+              "pm.test(\"dossier.protocole.id\", () => { pm.expect(pm.response.json().dossier.protocole.id).to.eql(Number(pm.environment.get(\"idP\"))); });",
+              "pm.test(\"Contact correspondant\", () => { pm.expect(pm.response.json().dossier.contacts.map(c=>c.id)).to.include(Number(pm.environment.get(\"idC\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser clôture avant arrivée",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idI}}/close",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"compteRendu\": \"Trop tôt\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuser résolution avant clôture",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/resolve"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enregistrer arrivée",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idI}}/arrive",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"heureArrivee\": \"2030-05-10T10:15:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"statut\", () => { pm.expect(pm.response.json().statut).to.eql(\"SUR_PLACE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clôturer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idI}}/close",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"compteRendu\": \"Assistance terminée, contact prévenu.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"statut\", () => { pm.expect(pm.response.json().statut).to.eql(\"CLOTUREE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Résolution confirmée",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"dossier.alerte.statut\", () => { pm.expect(pm.response.json().dossier.alerte.statut).to.eql(\"RESOLUE\"); });",
+              "pm.test(\"dossier.alerte.compteRendu\", () => { pm.expect(pm.response.json().dossier.alerte.compteRendu).to.eql(\"Assistance terminée, contact prévenu.\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
