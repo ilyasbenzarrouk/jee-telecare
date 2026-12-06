@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "Tele-Care V5 · Courriels du parcours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Deux messages SMTP pour la même alerte",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8025/api/v1/search?query=to%3Anora%2B{{run}}%40example.test"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 2000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avis exacts au contact de confiance\", () => { const id=pm.environment.get(\"idA\"); const msgs=pm.response.json().messages.filter(x=>x.Subject.startsWith(\"Tele-Care | Alerte \"+id+\" | \")); pm.expect(msgs.map(x=>x.Subject.split(\" | \").pop()).sort()).to.eql([\"PRISE_EN_CHARGE\", \"RESOLUE\"]); for (const m of msgs) pm.expect(m.To[0].Address).to.eql(\"nora+\"+pm.environment.get(\"run\")+\"@example.test\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

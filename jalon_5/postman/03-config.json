@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Tele-Care V5 · Configuration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Sources Git service-beneficiaires",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/service-beneficiaires/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"service-beneficiaires\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées service-beneficiaires",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"service-beneficiaires\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sources Git service-alertes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/service-alertes/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"service-alertes\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées service-alertes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8083/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"service-alertes\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sources Git service-interventions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/service-interventions/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"service-interventions\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées service-interventions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8084/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"service-interventions\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sources Git service-utilisateurs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/service-utilisateurs/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"service-utilisateurs\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées service-utilisateurs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8081/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"service-utilisateurs\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sources Git service-astreintes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/service-astreintes/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"service-astreintes\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées service-astreintes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8086/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"service-astreintes\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sources Git api-gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/api-gateway/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"api-gateway\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées api-gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"api-gateway\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sources Git service-notification",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8888/service-notification/default"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Source sp\\u00e9cifique et globale\", () => { const s=pm.response.json().propertySources; pm.expect(s.some(x=>x.source[\"telecare.mission\"]===\"service-notification\")).to.be.true; pm.expect(s.some(x=>x.source[\"telecare.site\"]===\"Maison Safran V5\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valeurs chargées service-notification",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8085/preuve/config"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"mission\", () => { pm.expect(pm.response.json().mission).to.eql(\"service-notification\"); });",
+              "pm.test(\"site\", () => { pm.expect(pm.response.json().site).to.eql(\"Maison Safran V5\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

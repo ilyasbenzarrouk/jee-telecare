@@ -1,0 +1,102 @@
+(node:2128) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V5 · Configuration
+
+Root Sources Git service-beneficiaires
+  GET http://localhost:8888/service-beneficiaires/default [200 OK, 1.5kB, 46ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées service-beneficiaires
+  GET http://localhost:8082/preuve/config [200 OK, 225B, 18ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+Root Sources Git service-alertes
+  GET http://localhost:8888/service-alertes/default [200 OK, 1.94kB, 23ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées service-alertes
+  GET http://localhost:8083/preuve/config [200 OK, 219B, 10ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+Root Sources Git service-interventions
+  GET http://localhost:8888/service-interventions/default [200 OK, 1.71kB, 19ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées service-interventions
+  GET http://localhost:8084/preuve/config [200 OK, 225B, 14ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+Root Sources Git service-utilisateurs
+  GET http://localhost:8888/service-utilisateurs/default [200 OK, 1.5kB, 19ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées service-utilisateurs
+  GET http://localhost:8081/preuve/config [200 OK, 224B, 15ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+Root Sources Git service-astreintes
+  GET http://localhost:8888/service-astreintes/default [200 OK, 1.49kB, 21ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées service-astreintes
+  GET http://localhost:8086/preuve/config [200 OK, 222B, 15ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+Root Sources Git api-gateway
+  GET http://localhost:8888/api-gateway/default [200 OK, 2.12kB, 18ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées api-gateway
+  GET http://localhost:8090/preuve/config [200 OK, 122B, 29ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+Root Sources Git service-notification
+  GET http://localhost:8888/service-notification/default [200 OK, 1.94kB, 18ms]
+  Pass  HTTP 200
+  Pass  Source spécifique et globale
+
+Root Valeurs chargées service-notification
+  GET http://localhost:8085/preuve/config [200 OK, 224B, 33ms]
+  Pass  HTTP 200
+  Pass  mission
+  Pass  site
+
+-----------------------------------------------------------------
+|                         |         executed |           failed |
+--------------------------+------------------+-------------------
+|              iterations |                1 |                0 |
+--------------------------+------------------+-------------------
+|                requests |               14 |                0 |
+--------------------------+------------------+-------------------
+|            test-scripts |               14 |                0 |
+--------------------------+------------------+-------------------
+|      prerequest-scripts |                0 |                0 |
+--------------------------+------------------+-------------------
+|              assertions |               35 |                0 |
+-----------------------------------------------------------------
+| total run duration: 535ms                                     |
+-----------------------------------------------------------------
+| total data received: 11.45kB (approx)                         |
+-----------------------------------------------------------------
+| average response time: 21ms [min: 10ms, max: 46ms, s.d.: 8ms] |
+-----------------------------------------------------------------

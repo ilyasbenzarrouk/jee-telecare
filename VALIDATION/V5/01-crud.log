@@ -1,0 +1,180 @@
+(node:2038) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V5 · CRUD
+
+Root Créer Beneficiary
+  POST http://localhost:8090/api/beneficiaries [201 Created, 255B, 177ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Lire Beneficiary
+  GET http://localhost:8090/api/beneficiaries/1 [200 OK, 250B, 26ms]
+  Pass  HTTP 200
+  Pass  id
+
+Root Modifier Beneficiary
+  PUT http://localhost:8090/api/beneficiaries/1 [200 OK, 251B, 36ms]
+  Pass  HTTP 200
+  Pass  nom
+
+Root DTO incomplet Beneficiary
+  POST http://localhost:8090/api/beneficiaries [400 Bad Request, 174B, 44ms]
+  Pass  HTTP 400
+
+Root Identifiant inconnu Beneficiary
+  GET http://localhost:8090/api/beneficiaries/2147483647 [404 Not Found, 172B, 17ms]
+  Pass  HTTP 404
+
+Root Créer User
+  POST http://localhost:8090/api/users [201 Created, 245B, 114ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Lire User
+  GET http://localhost:8090/api/users/1 [200 OK, 240B, 27ms]
+  Pass  HTTP 200
+  Pass  id
+
+Root Modifier User
+  PUT http://localhost:8090/api/users/1 [200 OK, 242B, 32ms]
+  Pass  HTTP 200
+  Pass  nom
+
+Root DTO incomplet User
+  POST http://localhost:8090/api/users [400 Bad Request, 175B, 29ms]
+  Pass  HTTP 400
+
+Root Identifiant inconnu User
+  GET http://localhost:8090/api/users/2147483647 [404 Not Found, 165B, 32ms]
+  Pass  HTTP 404
+
+Root Créer Contact
+  POST http://localhost:8090/api/contacts [201 Created, 289B, 224ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Lire Contact
+  GET http://localhost:8090/api/contacts/1 [200 OK, 284B, 15ms]
+  Pass  HTTP 200
+  Pass  id
+
+Root Modifier Contact
+  PUT http://localhost:8090/api/contacts/1 [200 OK, 285B, 35ms]
+  Pass  HTTP 200
+  Pass  lien
+
+Root DTO incomplet Contact
+  POST http://localhost:8090/api/contacts [400 Bad Request, 180B, 13ms]
+  Pass  HTTP 400
+
+Root Identifiant inconnu Contact
+  GET http://localhost:8090/api/contacts/2147483647 [404 Not Found, 168B, 16ms]
+  Pass  HTTP 404
+
+Root Créer Protocol
+  POST http://localhost:8090/api/protocols [201 Created, 199B, 153ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Lire Protocol
+  GET http://localhost:8090/api/protocols/1 [200 OK, 194B, 29ms]
+  Pass  HTTP 200
+  Pass  id
+
+Root Modifier Protocol
+  PUT http://localhost:8090/api/protocols/1 [200 OK, 194B, 32ms]
+  Pass  HTTP 200
+  Pass  niveauPriorite
+
+Root DTO incomplet Protocol
+  POST http://localhost:8090/api/protocols [400 Bad Request, 184B, 27ms]
+  Pass  HTTP 400
+
+Root Identifiant inconnu Protocol
+  GET http://localhost:8090/api/protocols/2147483647 [404 Not Found, 169B, 16ms]
+  Pass  HTTP 404
+
+Root Créer Shift
+  POST http://localhost:8090/api/shifts [201 Created, 205B, 124ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Lire Shift
+  GET http://localhost:8090/api/shifts/1 [200 OK, 200B, 22ms]
+  Pass  HTTP 200
+  Pass  id
+
+Root Modifier Shift
+  PUT http://localhost:8090/api/shifts/1 [200 OK, 200B, 47ms]
+  Pass  HTTP 200
+  Pass  fin
+
+Root DTO incomplet Shift
+  POST http://localhost:8090/api/shifts [400 Bad Request, 173B, 27ms]
+  Pass  HTTP 400
+
+Root Identifiant inconnu Shift
+  GET http://localhost:8090/api/shifts/2147483647 [404 Not Found, 166B, 13ms]
+  Pass  HTTP 404
+
+Root Supprimer Shift
+  DELETE http://localhost:8090/api/shifts/1 [204 No Content, 64B, 20ms]
+  Pass  HTTP 204
+
+Root Vérifier suppression Shift
+  GET http://localhost:8090/api/shifts/1 [404 Not Found, 166B, 10ms]
+  Pass  HTTP 404
+
+Root Supprimer Protocol
+  DELETE http://localhost:8090/api/protocols/1 [204 No Content, 64B, 26ms]
+  Pass  HTTP 204
+
+Root Vérifier suppression Protocol
+  GET http://localhost:8090/api/protocols/1 [404 Not Found, 169B, 44ms]
+  Pass  HTTP 404
+
+Root Supprimer Contact
+  DELETE http://localhost:8090/api/contacts/1 [204 No Content, 64B, 139ms]
+  Pass  HTTP 204
+
+Root Vérifier suppression Contact
+  GET http://localhost:8090/api/contacts/1 [404 Not Found, 168B, 69ms]
+  Pass  HTTP 404
+
+Root Supprimer User
+  DELETE http://localhost:8090/api/users/1 [204 No Content, 64B, 47ms]
+  Pass  HTTP 204
+
+Root Vérifier suppression User
+  GET http://localhost:8090/api/users/1 [404 Not Found, 165B, 28ms]
+  Pass  HTTP 404
+
+Root Supprimer Beneficiary
+  DELETE http://localhost:8090/api/beneficiaries/1 [204 No Content, 64B, 15ms]
+  Pass  HTTP 204
+
+Root Vérifier suppression Beneficiary
+  GET http://localhost:8090/api/beneficiaries/1 [404 Not Found, 172B, 11ms]
+  Pass  HTTP 404
+
+-------------------------------------------------------------------
+|                         |          executed |            failed |
+--------------------------+-------------------+--------------------
+|              iterations |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|                requests |                35 |                 0 |
+--------------------------+-------------------+--------------------
+|            test-scripts |                35 |                 0 |
+--------------------------+-------------------+--------------------
+|      prerequest-scripts |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|              assertions |                50 |                 0 |
+-------------------------------------------------------------------
+| total run duration: 2.3s                                        |
+-------------------------------------------------------------------
+| total data received: 2.48kB (approx)                            |
+-------------------------------------------------------------------
+| average response time: 49ms [min: 10ms, max: 224ms, s.d.: 51ms] |
+-------------------------------------------------------------------

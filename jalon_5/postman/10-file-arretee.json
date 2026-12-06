@@ -1,0 +1,178 @@
+{
+  "info": {
+    "name": "Tele-Care V5 · Consommateur arrêté",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Déclencher pendant la pause",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-deferred-alert"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idQueue\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Résolution refusée",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idQueue}}/resolve"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aucun avis pour opération refusée",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8025/api/v1/search?query=to%3Anora%2B{{run}}%40example.test"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 1000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avis exacts au contact de confiance\", () => { const id=pm.environment.get(\"idQueue\"); const msgs=pm.response.json().messages.filter(x=>x.Subject.startsWith(\"Tele-Care | Alerte \"+id+\" | \")); pm.expect(msgs.map(x=>x.Subject.split(\" | \").pop()).sort()).to.eql([]); for (const m of msgs) pm.expect(m.To[0].Address).to.eql(\"nora+\"+pm.environment.get(\"run\")+\"@example.test\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Affecter sans consommateur",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-deferred-inter"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idQueue}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idQueueI\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Message prêt dans RabbitMQ",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Basic dGVsZWNhcmU6dGVsZWNhcmUtZGVtbw=="
+          }
+        ],
+        "url": "http://localhost:15672/api/queues/%2F/telecare.notifications"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 7000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"En attente, z\\u00e9ro consommateur\", () => { const q=pm.response.json(); pm.expect(q.messages_ready).to.be.at.least(1); pm.expect(q.consumers).to.eql(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toujours aucun email",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8025/api/v1/search?query=to%3Anora%2B{{run}}%40example.test"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 0);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avis exacts au contact de confiance\", () => { const id=pm.environment.get(\"idQueue\"); const msgs=pm.response.json().messages.filter(x=>x.Subject.startsWith(\"Tele-Care | Alerte \"+id+\" | \")); pm.expect(msgs.map(x=>x.Subject.split(\" | \").pop()).sort()).to.eql([]); for (const m of msgs) pm.expect(m.To[0].Address).to.eql(\"nora+\"+pm.environment.get(\"run\")+\"@example.test\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
