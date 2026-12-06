@@ -1,0 +1,802 @@
+{
+  "info": {
+    "name": "Tele-Care V2 · CRUD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Créer Beneficiary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/beneficiaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Malika Safran\", \"age\": 78, \"adresse\": \"12 rue des Orangers (fictive)\", \"pathologie\": \"Suivi fictif\", \"telephone\": \"0600000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.environment.set(\"run\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "pm.environment.set(\"missing\", 2147483647);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idB\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lire Beneficiary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/beneficiaries/{{idB}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idB\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier Beneficiary",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/beneficiaries/{{idB}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Malika Atelier\", \"age\": 78, \"adresse\": \"12 rue des Orangers (fictive)\", \"pathologie\": \"Suivi fictif\", \"telephone\": \"0600000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"nom\", () => { pm.expect(pm.response.json().nom).to.eql(\"Malika Atelier\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DTO incomplet Beneficiary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/beneficiaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Identifiant inconnu Beneficiary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/beneficiaries/{{missing}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atlas\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"ASSISTANT\", \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idU\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lire User",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/users/{{idU}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idU\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier User",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users/{{idU}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atelier\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"ASSISTANT\", \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"nom\", () => { pm.expect(pm.response.json().nom).to.eql(\"Sami Atelier\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DTO incomplet User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Identifiant inconnu User",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/users/{{missing}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/contacts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"nom\": \"Nora Safran\", \"lien\": \"fille\", \"telephone\": \"0600000001\", \"email\": \"nora+{{run}}@example.test\", \"confiance\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idC\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lire Contact",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/contacts/{{idC}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idC\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier Contact",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/contacts/{{idC}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"nom\": \"Nora Safran\", \"lien\": \"proche\", \"telephone\": \"0600000001\", \"email\": \"nora+{{run}}@example.test\", \"confiance\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"lien\", () => { pm.expect(pm.response.json().lien).to.eql(\"proche\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DTO incomplet Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/contacts",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Identifiant inconnu Contact",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/contacts/{{missing}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer Protocol",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/protocols",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\": \"CHUTE\", \"etapes\": \"Appeler puis accompagner\", \"niveauPriorite\": 2}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idP\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lire Protocol",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/protocols/{{idP}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idP\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier Protocol",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/protocols/{{idP}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\": \"CHUTE\", \"etapes\": \"Appeler puis accompagner\", \"niveauPriorite\": 3}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"niveauPriorite\", () => { pm.expect(pm.response.json().niveauPriorite).to.eql(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DTO incomplet Protocol",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/protocols",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Identifiant inconnu Protocol",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/protocols/{{missing}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer Shift",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assistantId\": {{idU}}, \"debut\": \"2030-05-10T08:00:00Z\", \"fin\": \"2030-05-10T20:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idS\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lire Shift",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/{{idS}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idS\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier Shift",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts/{{idS}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assistantId\": {{idU}}, \"debut\": \"2030-05-10T08:00:00Z\", \"fin\": \"2030-05-10T21:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"fin\", () => { pm.expect(pm.response.json().fin).to.eql(\"2030-05-10T21:00:00Z\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DTO incomplet Shift",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Identifiant inconnu Shift",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/{{missing}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer Shift",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/{{idS}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier suppression Shift",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/{{idS}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer Protocol",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/protocols/{{idP}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier suppression Protocol",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/protocols/{{idP}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer Contact",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/contacts/{{idC}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier suppression Contact",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/contacts/{{idC}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer User",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/users/{{idU}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier suppression User",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/users/{{idU}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer Beneficiary",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8090/api/beneficiaries/{{idB}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier suppression Beneficiary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/beneficiaries/{{idB}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+digraph TeleCare {
+ graph [fontname="DejaVu Sans", bgcolor="#fbfaf5", pad="0.32", nodesep="0.42", ranksep="0.75", labelloc=t, fontsize=20, fontcolor="#183d3b"];
+ node [shape=box, style="rounded,filled", color="#517772", fillcolor="#ffffff", fontname="DejaVu Sans", fontsize=10, margin="0.15,0.10"];
+ edge [color="#517772", fontcolor="#345653", fontname="DejaVu Sans", fontsize=9, arrowsize=0.75];
+rankdir=TB; label="Tele-Care  /  Architecture V2";
+client [label="Étudiant · Postman ou navigateur",fillcolor="#e7edff"];
+gateway [label="api-gateway :8090"]; eureka [label="eureka-server :8761"]; client -> gateway [label="HTTP"]; gateway -> eureka [label="découverte"];
+metier [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#517772" BGCOLOR="white"><TR><TD BGCOLOR="#dbeae2"><B>Applications métier</B></TD><TD BGCOLOR="#dbeae2"><B>Bases privées</B></TD></TR><TR><TD PORT="s0" ALIGN="LEFT">service-beneficiaires  :8082</TD><TD ALIGN="LEFT">H2 · beneficiaires</TD></TR><TR><TD PORT="s1" ALIGN="LEFT">service-alertes  :8083</TD><TD ALIGN="LEFT">H2 · alertes</TD></TR><TR><TD PORT="s2" ALIGN="LEFT">service-interventions  :8084</TD><TD ALIGN="LEFT">H2 · interventions</TD></TR><TR><TD PORT="s3" ALIGN="LEFT">service-utilisateurs  :8081</TD><TD ALIGN="LEFT">H2 · utilisateurs</TD></TR><TR><TD PORT="s4" ALIGN="LEFT">service-astreintes  :8086</TD><TD ALIGN="LEFT">H2 · astreintes</TD></TR></TABLE>>];
+gateway -> metier [label="lb://nom du service"]; metier -> eureka [label="enregistrement et découverte", style=dashed];
+}

@@ -1,0 +1,434 @@
+V2 | Journal HTTP issu des rapports Newman fournis.
+Les octets des réponses sont décodés en UTF-8. Pour les réponses longues, le début est affiché ; les rapports JSON conservent la totalité.
+
+
+=================================================================
+01-crud.newman.json | Tele-Care V2 · CRUD
+35 requêtes, 50 assertions, 0 échec(s).
+
+
+Créer Beneficiary
+POST http://localhost:8090/api/beneficiaries
+Content-Type: application/json
+{"nom": "Malika Safran", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 201 Created (133 ms)
+{"id":1,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Beneficiary
+GET http://localhost:8090/api/beneficiaries/1
+→ 200 OK (26 ms)
+{"id":1,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, id
+
+Modifier Beneficiary
+PUT http://localhost:8090/api/beneficiaries/1
+Content-Type: application/json
+{"nom": "Malika Atelier", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 200 OK (29 ms)
+{"id":1,"nom":"Malika Atelier","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, nom
+
+DTO incomplet Beneficiary
+POST http://localhost:8090/api/beneficiaries
+Content-Type: application/json
+{}
+→ 400 Bad Request (29 ms)
+{"status":400,"detail":"nom : must not be blank"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Beneficiary
+GET http://localhost:8090/api/beneficiaries/2147483647
+→ 404 Not Found (14 ms)
+{"status":404,"detail":"Beneficiary introuvable"}
+Assertions réussies : HTTP 404
+
+Créer User
+POST http://localhost:8090/api/users
+Content-Type: application/json
+{"nom": "Sami Atlas", "email": "sami+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test", "role": "ASSISTANT", "actif": true}
+→ 201 Created (780 ms)
+{"id":1,"nom":"Sami Atlas","email":"sami+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire User
+GET http://localhost:8090/api/users/1
+→ 200 OK (23 ms)
+{"id":1,"nom":"Sami Atlas","email":"sami+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, id
+
+Modifier User
+PUT http://localhost:8090/api/users/1
+Content-Type: application/json
+{"nom": "Sami Atelier", "email": "sami+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test", "role": "ASSISTANT", "actif": true}
+→ 200 OK (31 ms)
+{"id":1,"nom":"Sami Atelier","email":"sami+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, nom
+
+DTO incomplet User
+POST http://localhost:8090/api/users
+Content-Type: application/json
+{}
+→ 400 Bad Request (29 ms)
+{"detail":"email : must not be blank","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu User
+GET http://localhost:8090/api/users/2147483647
+→ 404 Not Found (18 ms)
+{"detail":"User introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer Contact
+POST http://localhost:8090/api/contacts
+Content-Type: application/json
+{"beneficiaryId": 1, "nom": "Nora Safran", "lien": "fille", "telephone": "0600000001", "email": "nora+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test", "confiance": true}
+→ 201 Created (285 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test","confiance":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Contact
+GET http://localhost:8090/api/contacts/1
+→ 200 OK (13 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test","confiance":true}
+Assertions réussies : HTTP 200, id
+
+Modifier Contact
+PUT http://localhost:8090/api/contacts/1
+Content-Type: application/json
+{"beneficiaryId": 1, "nom": "Nora Safran", "lien": "proche", "telephone": "0600000001", "email": "nora+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test", "confiance": true}
+→ 200 OK (17 ms)
+{"id":1,"beneficiaryId":1,"nom":"Nora Safran","lien":"proche","telephone":"0600000001","email":"nora+a99a6693-2182-478b-8f8d-07b4de1b4b78@example.test","confiance":true}
+Assertions réussies : HTTP 200, lien
+
+DTO incomplet Contact
+POST http://localhost:8090/api/contacts
+Content-Type: application/json
+{}
+→ 400 Bad Request (21 ms)
+{"status":400,"detail":"confiance : must not be null"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Contact
+GET http://localhost:8090/api/contacts/2147483647
+→ 404 Not Found (12 ms)
+{"status":404,"detail":"Contact introuvable"}
+Assertions réussies : HTTP 404
+
+Créer Protocol
+POST http://localhost:8090/api/protocols
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 2}
+→ 201 Created (102 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Protocol
+GET http://localhost:8090/api/protocols/1
+→ 200 OK (26 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, id
+
+Modifier Protocol
+PUT http://localhost:8090/api/protocols/1
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 3}
+→ 200 OK (24 ms)
+{"id":1,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":3}
+Assertions réussies : HTTP 200, niveauPriorite
+
+DTO incomplet Protocol
+POST http://localhost:8090/api/protocols
+Content-Type: application/json
+{}
+→ 400 Bad Request (26 ms)
+{"detail":"type : must not be blank","status":400}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Protocol
+GET http://localhost:8090/api/protocols/2147483647
+→ 404 Not Found (21 ms)
+{"detail":"Protocol introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Créer Shift
+POST http://localhost:8090/api/shifts
+Content-Type: application/json
+{"assistantId": 1, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T20:00:00Z"}
+→ 201 Created (125 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Lire Shift
+GET http://localhost:8090/api/shifts/1
+→ 200 OK (25 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, id
+
+Modifier Shift
+PUT http://localhost:8090/api/shifts/1
+Content-Type: application/json
+{"assistantId": 1, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T21:00:00Z"}
+→ 200 OK (33 ms)
+{"id":1,"assistantId":1,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T21:00:00Z"}
+Assertions réussies : HTTP 200, fin
+
+DTO incomplet Shift
+POST http://localhost:8090/api/shifts
+Content-Type: application/json
+{}
+→ 400 Bad Request (34 ms)
+{"status":400,"detail":"fin : must not be null"}
+Assertions réussies : HTTP 400
+
+Identifiant inconnu Shift
+GET http://localhost:8090/api/shifts/2147483647
+→ 404 Not Found (15 ms)
+{"status":404,"detail":"Shift introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Shift
+DELETE http://localhost:8090/api/shifts/1
+→ 204 No Content (18 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Shift
+GET http://localhost:8090/api/shifts/1
+→ 404 Not Found (12 ms)
+{"status":404,"detail":"Shift introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer Protocol
+DELETE http://localhost:8090/api/protocols/1
+→ 204 No Content (44 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Protocol
+GET http://localhost:8090/api/protocols/1
+→ 404 Not Found (21 ms)
+{"detail":"Protocol introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Supprimer Contact
+DELETE http://localhost:8090/api/contacts/1
+→ 204 No Content (24 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Contact
+GET http://localhost:8090/api/contacts/1
+→ 404 Not Found (10 ms)
+{"status":404,"detail":"Contact introuvable"}
+Assertions réussies : HTTP 404
+
+Supprimer User
+DELETE http://localhost:8090/api/users/1
+→ 204 No Content (21 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression User
+GET http://localhost:8090/api/users/1
+→ 404 Not Found (18 ms)
+{"detail":"User introuvable","status":404}
+Assertions réussies : HTTP 404
+
+Supprimer Beneficiary
+DELETE http://localhost:8090/api/beneficiaries/1
+→ 204 No Content (17 ms)
+(corps vide)
+Assertions réussies : HTTP 204
+
+Vérifier suppression Beneficiary
+GET http://localhost:8090/api/beneficiaries/1
+→ 404 Not Found (13 ms)
+{"status":404,"detail":"Beneficiary introuvable"}
+Assertions réussies : HTTP 404
+
+=================================================================
+02-routes.newman.json | Tele-Care V2 · Découverte et routes
+18 requêtes, 36 assertions, 0 échec(s).
+
+
+Registre Eureka
+GET http://localhost:8761/eureka/apps
+→ 200 OK (215 ms)
+<applications>
+  <versions__delta>1</versions__delta>
+  <apps__hashcode>UP_6_</apps__hashcode>
+  <application>
+    <name>SERVICE-ASTREINTES</name>
+    <instance>
+      <instanceId>8b6b831e2b0d:service-astreintes:8086</instanceId>
+      <hostName>localhost</hostName>
+      <app>SERVICE-ASTREINTES</app>
+      <ipAddr>172.26.55.249</ipAddr>
+      <status>UP</status>
+      <overriddenstatus>UNKNOWN</overriddenstatus>
+      <port enabled="true">8086</port>
+      <securePort enabled="false">443</securePort>
+      <countryId>1</countryId>
+      <dataCenterInfo class="com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo">
+        <name>MyOwn</name>
+      </dataCenterInfo>
+      <leaseInfo>
+        <renewalIntervalInSecs>5</renewalIntervalInSecs>
+        <durationInSecs>90</durationInSecs>
+        <registrationTimestamp>1796561921071</registrationTimestamp>
+        <lastRenewalTimestamp>1796562016060</lastRenewalTimestamp>
+        <evictionTimestamp>0</evictionTimestamp>
+        <serviceUpTimestamp>1796561921071</serviceUpTimestamp>
+      </leaseInfo>
+      <metadata>
+        <management.port>8086</management.port>
+      </metadata>
+      <homePageUrl>http://localhost:8086/</homePageUrl>
+      <statusPageUrl>http://localhost:8086/actuator/info</statusPageUrl>
+      <healthCheckUrl>http://localhost:8086/actuator/health</healthCheckUrl>
+      <vipAddress>service-astreintes</vipAddress>
+      <secureVipAddress>service-astreintes</secureVipAddress>
+      <isCoordinatingDiscoveryServer>false</isCoordinatingDiscoveryServer>
+      <lastUpdatedTimestamp>1796561921071</lastUpdatedTimestamp>
+      <lastDirtyTimestamp>1796561920977</lastDirtyTimestamp>
+      <actionType>ADDED</actionType>
+    </instance>
+  </application>
+  <application>
+    <name>API-GATEWAY</name>
+    <instance>
+      <instanceId>8b6b831e2b0d:api-gateway:8090</instanceId>
+      <hostName>localhost</hostName>
+      <app>API-GATEWAY</app>
+      <ipAddr>172.26.55.249</ipAddr>
+      <status>UP</status>
+      <overriddenstatus>UNKNOWN</overriddenstatus>
+      <port enabled="true">8090</port>
+      <securePort enabled="false">443</securePort>
+      <countryId>1</countryId>
+      <dataCenterInfo class="com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo">
+        <name>MyOwn</name>
+      </dataCenterInfo>
+      <leaseInfo>
+        <renewalIntervalInSecs>5</renewalIntervalInSecs>
+        <durationInSecs>90</durat … [suite dans le JSON Newman]
+Assertions réussies : HTTP 200, Cinq noms enregistrés
+
+Données de routage Beneficiary
+POST http://localhost:8090/api/beneficiaries
+Content-Type: application/json
+{"nom": "Malika Safran", "age": 78, "adresse": "12 rue des Orangers (fictive)", "pathologie": "Suivi fictif", "telephone": "0600000000"}
+→ 201 Created (100 ms)
+{"id":2,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage User
+POST http://localhost:8090/api/users
+Content-Type: application/json
+{"nom": "Sami Atlas", "email": "sami+285e3b8a-037d-4078-8f68-f17a759a789a@example.test", "role": "ASSISTANT", "actif": true}
+→ 201 Created (15 ms)
+{"id":2,"nom":"Sami Atlas","email":"sami+285e3b8a-037d-4078-8f68-f17a759a789a@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage Contact
+POST http://localhost:8090/api/contacts
+Content-Type: application/json
+{"beneficiaryId": 2, "nom": "Nora Safran", "lien": "fille", "telephone": "0600000001", "email": "nora+285e3b8a-037d-4078-8f68-f17a759a789a@example.test", "confiance": true}
+→ 201 Created (17 ms)
+{"id":2,"beneficiaryId":2,"nom":"Nora Safran","lien":"fille","telephone":"0600000001","email":"nora+285e3b8a-037d-4078-8f68-f17a759a789a@example.test","confiance":true}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage Protocol
+POST http://localhost:8090/api/protocols
+Content-Type: application/json
+{"type": "CHUTE", "etapes": "Appeler puis accompagner", "niveauPriorite": 2}
+→ 201 Created (12 ms)
+{"id":2,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Données de routage Shift
+POST http://localhost:8090/api/shifts
+Content-Type: application/json
+{"assistantId": 2, "debut": "2030-05-10T08:00:00Z", "fin": "2030-05-10T20:00:00Z"}
+→ 201 Created (13 ms)
+{"id":2,"assistantId":2,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Alerte pour le routage
+POST http://localhost:8090/api/alerts
+Content-Type: application/json
+Idempotency-Key: 285e3b8a-037d-4078-8f68-f17a759a789a-routesA
+{"beneficiaryId": 2, "protocolId": 2, "type": "CHUTE", "gravite": 2, "dateDeclenchement": "2030-05-10T10:00:00Z"}
+→ 201 Created (34 ms)
+{"id":1,"beneficiaryId":2,"protocolId":2,"type":"CHUTE","gravite":2,"dateDeclenchement":"2030-05-10T10:00:00Z","statut":"DECLENCHEE","compteRendu":null}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Intervention pour le routage
+POST http://localhost:8090/api/interventions
+Content-Type: application/json
+Idempotency-Key: 285e3b8a-037d-4078-8f68-f17a759a789a-routesI
+{"alertId": 1, "assistantId": 2}
+→ 201 Created (102 ms)
+{"id":1,"alertId":1,"assistantId":2,"heureArrivee":null,"compteRendu":null,"statut":"BROUILLON"}
+Assertions réussies : HTTP 201, Identifiant généré
+
+Accès direct Beneficiary
+GET http://localhost:8082/api/beneficiaries/2
+→ 200 OK (10 ms)
+{"id":2,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Beneficiary
+GET http://localhost:8090/api/beneficiaries/2
+→ 200 OK (20 ms)
+{"id":2,"nom":"Malika Safran","age":78,"adresse":"12 rue des Orangers (fictive)","pathologie":"Suivi fictif","telephone":"0600000000"}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct Protocol
+GET http://localhost:8083/api/protocols/2
+→ 200 OK (12 ms)
+{"id":2,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Protocol
+GET http://localhost:8090/api/protocols/2
+→ 200 OK (21 ms)
+{"id":2,"type":"CHUTE","etapes":"Appeler puis accompagner","niveauPriorite":2}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct Intervention
+GET http://localhost:8084/api/interventions/1
+→ 200 OK (25 ms)
+{"id":1,"alertId":1,"assistantId":2,"heureArrivee":null,"compteRendu":null,"statut":"BROUILLON"}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Intervention
+GET http://localhost:8090/api/interventions/1
+→ 200 OK (13 ms)
+{"id":1,"alertId":1,"assistantId":2,"heureArrivee":null,"compteRendu":null,"statut":"BROUILLON"}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct User
+GET http://localhost:8081/api/users/2
+→ 200 OK (7 ms)
+{"id":2,"nom":"Sami Atlas","email":"sami+285e3b8a-037d-4078-8f68-f17a759a789a@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway User
+GET http://localhost:8090/api/users/2
+→ 200 OK (14 ms)
+{"id":2,"nom":"Sami Atlas","email":"sami+285e3b8a-037d-4078-8f68-f17a759a789a@example.test","role":"ASSISTANT","actif":true}
+Assertions réussies : HTTP 200, Données identiques
+
+Accès direct Shift
+GET http://localhost:8086/api/shifts/2
+→ 200 OK (9 ms)
+{"id":2,"assistantId":2,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, Identifiant et corps du service
+
+Via Gateway Shift
+GET http://localhost:8090/api/shifts/2
+→ 200 OK (14 ms)
+{"id":2,"assistantId":2,"debut":"2030-05-10T08:00:00Z","fin":"2030-05-10T20:00:00Z"}
+Assertions réussies : HTTP 200, Données identiques
