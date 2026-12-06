@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "Tele-Care V6 · Retour du référentiel des assistants",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Affecter après reprise",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-pending-assignment"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 7000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idNewInter\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejeu de l’affectation rétablie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-pending-assignment"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idNewInter\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Second circuit fermé",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8084/preuve/circuits"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"utilisateurs.state\", () => { pm.expect(pm.response.json().utilisateurs.state).to.eql(\"CLOSED\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+(node:1208) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Panne du référentiel des assistants
+
+Root Affectation bloquée 1
+  POST http://localhost:8090/api/interventions [503 Service Unavailable, 184B, 174ms]
+  Pass  HTTP 503
+
+Root Affectation bloquée 2
+  POST http://localhost:8090/api/interventions [503 Service Unavailable, 184B, 158ms]
+  Pass  HTTP 503
+
+Root Affectation bloquée 3
+  POST http://localhost:8090/api/interventions [503 Service Unavailable, 188B, 25ms]
+  Pass  HTTP 503
+
+Root Circuit utilisateurs dans le service interventions
+  GET http://localhost:8084/preuve/circuits [200 OK, 300B, 7ms]
+  Pass  HTTP 200
+  Pass  utilisateurs.state
+
+Root Aucune affectation locale après refus
+  GET http://localhost:8090/api/interventions?alertId=7 [200 OK, 118B, 12ms]
+  Pass  HTTP 200
+  Pass  Liste vide
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                 5 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                 5 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 0 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                 7 |                0 |
+------------------------------------------------------------------
+| total run duration: 470ms                                      |
+------------------------------------------------------------------
+| total data received: 295B (approx)                             |
+------------------------------------------------------------------
+| average response time: 75ms [min: 7ms, max: 174ms, s.d.: 74ms] |
+------------------------------------------------------------------

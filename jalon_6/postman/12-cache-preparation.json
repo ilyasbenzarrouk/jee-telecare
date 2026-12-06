@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "Tele-Care V6 · Préparer le cache",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Alerte sans lecture enrichie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-cold"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idCold\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amorcer cache",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"source\", () => { pm.expect(pm.response.json().source).to.eql(\"DIRECT\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compter les appels avant panne",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8083/preuve/circuits"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Compteur disponible\", () => { pm.environment.set(\"before\",pm.response.json().beneficiaires.attempts); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

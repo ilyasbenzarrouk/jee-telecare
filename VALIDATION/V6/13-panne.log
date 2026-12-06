@@ -1,0 +1,64 @@
+(node:1099) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Panne bénéficiaires
+
+Root Écriture stricte en panne
+  POST http://localhost:8090/api/alerts [503 Service Unavailable, 185B, 334ms]
+  Pass  HTTP 503
+  Pass  status
+
+Root Rejeu connu pendant panne
+  POST http://localhost:8090/api/alerts [201 Created, 307B, 58ms]
+  Pass  HTTP 201
+  Pass  id
+
+Root Lecture de secours 1
+  GET http://localhost:8090/api/alerts/5/detail [200 OK, 1.11kB, 181ms]
+  Pass  HTTP 200
+  Pass  source
+  Pass  dossier.alerte.id
+
+Root Lecture de secours 2
+  GET http://localhost:8090/api/alerts/5/detail [200 OK, 1.11kB, 62ms]
+  Pass  HTTP 200
+  Pass  source
+  Pass  dossier.alerte.id
+
+Root Lecture de secours 3
+  GET http://localhost:8090/api/alerts/5/detail [200 OK, 1.11kB, 55ms]
+  Pass  HTTP 200
+  Pass  source
+  Pass  dossier.alerte.id
+
+Root Cache vide
+  GET http://localhost:8090/api/alerts/7/detail [503 Service Unavailable, 189B, 40ms]
+  Pass  HTTP 503
+  Pass  status
+
+Root Circuit ouvert et tentatives répétées
+  GET http://localhost:8083/preuve/circuits [200 OK, 308B, 12ms]
+  Pass  HTTP 200
+  Pass  beneficiaires.state
+  Pass  Au moins deux tentatives sur un appel défaillant
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  7 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  7 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  0 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                 18 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 1160ms                                        |
+---------------------------------------------------------------------
+| total data received: 3.43kB (approx)                              |
+---------------------------------------------------------------------
+| average response time: 106ms [min: 12ms, max: 334ms, s.d.: 105ms] |
+---------------------------------------------------------------------

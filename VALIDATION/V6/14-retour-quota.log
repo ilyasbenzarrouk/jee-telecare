@@ -1,0 +1,69 @@
+(node:1173) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Récupération et débit
+
+Root Source directe de retour
+  GET http://localhost:8090/api/alerts/5/detail [200 OK, 1.11kB, 145ms]
+  Pass  HTTP 200
+  Pass  source
+
+Root Circuit refermé
+  GET http://localhost:8083/preuve/circuits [200 OK, 310B, 6ms]
+  Pass  HTTP 200
+  Pass  beneficiaires.state
+
+Root Réessayer la création bloquée
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 50ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Rejouer sans doublon
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 15ms]
+  Pass  HTTP 201
+  Pass  id
+
+Root Quota recherche 1
+  GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z [200 OK, 372B, 20ms]
+  Pass  HTTP 200
+
+Root Quota recherche 2
+  GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z [200 OK, 372B, 16ms]
+  Pass  HTTP 200
+
+Root Quota recherche 3
+  GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z [200 OK, 372B, 19ms]
+  Pass  HTTP 200
+
+Root Quota recherche 4
+  GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z [200 OK, 372B, 12ms]
+  Pass  HTTP 200
+
+Root Quota recherche 5
+  GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z [429 Too Many Requests, 69B, 5ms]
+  Pass  HTTP 429
+
+Root Quota disponible à nouveau
+  GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z [200 OK, 372B, 23ms]
+  Pass  HTTP 200
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                10 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                10 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 3 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                14 |                0 |
+------------------------------------------------------------------
+| total run duration: 12s                                        |
+------------------------------------------------------------------
+| total data received: 2.73kB (approx)                           |
+------------------------------------------------------------------
+| average response time: 31ms [min: 5ms, max: 145ms, s.d.: 39ms] |
+------------------------------------------------------------------

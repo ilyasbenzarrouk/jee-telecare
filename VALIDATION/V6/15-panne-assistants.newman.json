@@ -1,0 +1,1484 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "1e7ce50a-2ebe-482b-8348-50b678f8a514",
+        "name": "Affectation bloquée 1",
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Idempotency-Key",
+              "value": "{{run}}-pending-assignment"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "db90808d-eb30-4c2a-b51c-e645505d072e",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+              ],
+              "_lastExecutionId": "13297664-5cf8-40fd-9188-10569892d86d"
+            }
+          }
+        ]
+      },
+      {
+        "id": "379a9f73-9e8f-4719-8314-8061f388729a",
+        "name": "Affectation bloquée 2",
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Idempotency-Key",
+              "value": "{{run}}-pending-assignment"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "012cc08b-aef6-4398-a87a-8892a6d42dd4",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+              ],
+              "_lastExecutionId": "337340fd-7bbc-47c9-890b-68d213cfa29d"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3a701a43-b05d-4531-8e90-d5f47499afd8",
+        "name": "Affectation bloquée 3",
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Idempotency-Key",
+              "value": "{{run}}-pending-assignment"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "977d93c7-4a69-46dd-92df-510e93509d21",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+              ],
+              "_lastExecutionId": "320a3944-ce86-4f4a-9f6c-2ed14077021e"
+            }
+          }
+        ]
+      },
+      {
+        "id": "7ba6d371-3d89-4dbf-b323-022c44487028",
+        "name": "Circuit utilisateurs dans le service interventions",
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8084",
+            "path": [
+              "preuve",
+              "circuits"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "df1886a0-ae50-4dd2-941f-caff5d47b99f",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"utilisateurs.state\", () => { pm.expect(pm.response.json().utilisateurs.state).to.eql(\"OPEN\"); });"
+              ],
+              "_lastExecutionId": "8aa55127-1df9-467c-9f04-9b94c095bd47"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3117e84b-a991-4913-9585-7453e4790b84",
+        "name": "Aucune affectation locale après refus",
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [
+              {
+                "key": "alertId",
+                "value": "{{idCold}}"
+              }
+            ],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "8c08fb1f-2972-437c-b76e-ad65e2c73f60",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"Liste vide\", () => { pm.expect(pm.response.json()).to.eql([]); });"
+              ],
+              "_lastExecutionId": "fedf9191-1e2f-4746-b89d-c4b18155af45"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [],
+    "info": {
+      "_postman_id": "b0b6e2a6-5534-43cc-9dbd-e1d80e13eb8d",
+      "name": "Tele-Care V6 · Panne du référentiel des assistants",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "_": {
+      "postman_variable_scope": "environment",
+      "postman_exported_at": "2026-12-06T12:57:57.167Z",
+      "postman_exported_using": "Newman/6.2.1"
+    },
+    "id": "1dfe9620-4125-4d2b-a2c9-fb92a6c7f181",
+    "name": "Execution",
+    "values": [
+      {
+        "type": "any",
+        "value": "325eea99-bb70-4205-a737-64fcf2b2e181",
+        "key": "run"
+      },
+      {
+        "type": "any",
+        "value": 2147483647,
+        "key": "missing"
+      },
+      {
+        "type": "any",
+        "value": 5,
+        "key": "idB"
+      },
+      {
+        "type": "any",
+        "value": 4,
+        "key": "idU"
+      },
+      {
+        "type": "any",
+        "value": 4,
+        "key": "idC"
+      },
+      {
+        "type": "any",
+        "value": 4,
+        "key": "idP"
+      },
+      {
+        "type": "any",
+        "value": 4,
+        "key": "idS"
+      },
+      {
+        "type": "any",
+        "value": 5,
+        "key": "idA"
+      },
+      {
+        "type": "any",
+        "value": 5,
+        "key": "idI"
+      },
+      {
+        "type": "any",
+        "value": "{\"id\":2,\"assistantId\":2,\"debut\":\"2030-05-10T08:00:00Z\",\"fin\":\"2030-05-10T20:00:00Z\"}",
+        "key": "direct"
+      },
+      {
+        "type": "any",
+        "value": 6,
+        "key": "idSansContact"
+      },
+      {
+        "type": "any",
+        "value": 4,
+        "key": "idTmp"
+      },
+      {
+        "type": "any",
+        "value": 4,
+        "key": "idD"
+      },
+      {
+        "type": "any",
+        "value": 6,
+        "key": "idQueue"
+      },
+      {
+        "type": "any",
+        "value": 6,
+        "key": "idQueueI"
+      },
+      {
+        "type": "any",
+        "value": 7,
+        "key": "idCold"
+      },
+      {
+        "type": "any",
+        "value": 36,
+        "key": "before"
+      },
+      {
+        "type": "any",
+        "value": 8,
+        "key": "idRecovered"
+      }
+    ]
+  },
+  "globals": {
+    "id": "e8347799-4ccb-4ab5-b7bb-46d4a1b92b82",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 75.2,
+      "responseMin": 7,
+      "responseMax": 174,
+      "responseSd": 74.5423369636343,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1796561880798,
+      "completed": 1796561881268
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 5,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "5dfaa006-9398-4f41-8f26-b752442bbf8a",
+          "httpRequestId": "a012e38b-7b0e-43d5-9b1d-007a9fd602e8"
+        },
+        "item": {
+          "id": "1e7ce50a-2ebe-482b-8348-50b678f8a514",
+          "name": "Affectation bloquée 1",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "8090",
+              "path": [
+                "api",
+                "interventions"
+              ],
+              "host": [
+                "localhost"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{run}}-pending-assignment"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "db90808d-eb30-4c2a-b51c-e645505d072e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+                ],
+                "_lastExecutionId": "13297664-5cf8-40fd-9188-10569892d86d"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Idempotency-Key",
+              "value": "325eea99-bb70-4205-a737-64fcf2b2e181-pending-assignment"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "076631a6-a339-4665-9e75-0ddd4cc5d9d6",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8090",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "32",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"alertId\": 7, \"assistantId\": 4}"
+          }
+        },
+        "response": {
+          "id": "53de05a9-0dd7-44e5-87c9-fff42fa70d08",
+          "status": "Service Unavailable",
+          "code": 503,
+          "header": [
+            {
+              "key": "transfer-encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 06 Dec 2026 12:58:00 GMT"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              116,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              117,
+              116,
+              105,
+              108,
+              105,
+              115,
+              97,
+              116,
+              101,
+              117,
+              114,
+              115,
+              32,
+              105,
+              110,
+              100,
+              105,
+              115,
+              112,
+              111,
+              110,
+              105,
+              98,
+              108,
+              101,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              53,
+              48,
+              51,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 174,
+          "responseSize": 51
+        },
+        "id": "1e7ce50a-2ebe-482b-8348-50b678f8a514",
+        "assertions": [
+          {
+            "assertion": "HTTP 503",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "ce063728-f0e9-404c-bc94-22ca5409ef2d",
+          "length": 5,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "4bfd2706-79e4-41f5-8d7f-99ac6350261a"
+        },
+        "item": {
+          "id": "379a9f73-9e8f-4719-8314-8061f388729a",
+          "name": "Affectation bloquée 2",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "8090",
+              "path": [
+                "api",
+                "interventions"
+              ],
+              "host": [
+                "localhost"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{run}}-pending-assignment"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "012cc08b-aef6-4398-a87a-8892a6d42dd4",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+                ],
+                "_lastExecutionId": "337340fd-7bbc-47c9-890b-68d213cfa29d"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Idempotency-Key",
+              "value": "325eea99-bb70-4205-a737-64fcf2b2e181-pending-assignment"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "d19e0d45-ef7f-498d-b768-56dd89457955",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8090",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "32",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"alertId\": 7, \"assistantId\": 4}"
+          }
+        },
+        "response": {
+          "id": "666d24f3-5ca7-4670-94f8-6fb1347b1157",
+          "status": "Service Unavailable",
+          "code": 503,
+          "header": [
+            {
+              "key": "transfer-encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 06 Dec 2026 12:58:01 GMT"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              116,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              117,
+              116,
+              105,
+              108,
+              105,
+              115,
+              97,
+              116,
+              101,
+              117,
+              114,
+              115,
+              32,
+              105,
+              110,
+              100,
+              105,
+              115,
+              112,
+              111,
+              110,
+              105,
+              98,
+              108,
+              101,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              53,
+              48,
+              51,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 158,
+          "responseSize": 51
+        },
+        "id": "379a9f73-9e8f-4719-8314-8061f388729a",
+        "assertions": [
+          {
+            "assertion": "HTTP 503",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "1d522833-5892-499a-b639-4b435f81860d",
+          "length": 5,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "f8f60a43-ac7f-4b28-a9ce-f5c3cae27832"
+        },
+        "item": {
+          "id": "3a701a43-b05d-4531-8e90-d5f47499afd8",
+          "name": "Affectation bloquée 3",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "8090",
+              "path": [
+                "api",
+                "interventions"
+              ],
+              "host": [
+                "localhost"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{run}}-pending-assignment"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alertId\": {{idCold}}, \"assistantId\": {{idU}}}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "977d93c7-4a69-46dd-92df-510e93509d21",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));"
+                ],
+                "_lastExecutionId": "320a3944-ce86-4f4a-9f6c-2ed14077021e"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Idempotency-Key",
+              "value": "325eea99-bb70-4205-a737-64fcf2b2e181-pending-assignment"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "e08647c8-63d9-4e8d-ba81-9f87286aad6f",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8090",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "32",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"alertId\": 7, \"assistantId\": 4}"
+          }
+        },
+        "response": {
+          "id": "5984118f-36c3-4a65-be8b-6148e127013c",
+          "status": "Service Unavailable",
+          "code": 503,
+          "header": [
+            {
+              "key": "transfer-encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 06 Dec 2026 12:58:01 GMT"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              116,
+              97,
+              105,
+              108,
+              34,
+              58,
+              34,
+              67,
+              105,
+              114,
+              99,
+              117,
+              105,
+              116,
+              32,
+              111,
+              117,
+              118,
+              101,
+              114,
+              116,
+              32,
+              58,
+              32,
+              117,
+              116,
+              105,
+              108,
+              105,
+              115,
+              97,
+              116,
+              101,
+              117,
+              114,
+              115,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              53,
+              48,
+              51,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 25,
+          "responseSize": 55
+        },
+        "id": "3a701a43-b05d-4531-8e90-d5f47499afd8",
+        "assertions": [
+          {
+            "assertion": "HTTP 503",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "f8318fec-02e4-43b4-90ca-8daa5b307217",
+          "length": 5,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "5f1b894a-5884-466b-a282-4c3f7aa43cdf"
+        },
+        "item": {
+          "id": "7ba6d371-3d89-4dbf-b323-022c44487028",
+          "name": "Circuit utilisateurs dans le service interventions",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "8084",
+              "path": [
+                "preuve",
+                "circuits"
+              ],
+              "host": [
+                "localhost"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "df1886a0-ae50-4dd2-941f-caff5d47b99f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"utilisateurs.state\", () => { pm.expect(pm.response.json().utilisateurs.state).to.eql(\"OPEN\"); });"
+                ],
+                "_lastExecutionId": "8aa55127-1df9-467c-9f04-9b94c095bd47"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8084",
+            "path": [
+              "preuve",
+              "circuits"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "82058e1f-0c58-4964-8016-486ccceefac7",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8084",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "bf468489-2b70-4abc-92a4-282d1673a728",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 06 Dec 2026 12:58:01 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              97,
+              108,
+              101,
+              114,
+              116,
+              101,
+              115,
+              34,
+              58,
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              101,
+              34,
+              58,
+              34,
+              67,
+              76,
+              79,
+              83,
+              69,
+              68,
+              34,
+              44,
+              34,
+              97,
+              116,
+              116,
+              101,
+              109,
+              112,
+              116,
+              115,
+              34,
+              58,
+              52,
+              57,
+              125,
+              44,
+              34,
+              97,
+              115,
+              116,
+              114,
+              101,
+              105,
+              110,
+              116,
+              101,
+              115,
+              34,
+              58,
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              101,
+              34,
+              58,
+              34,
+              67,
+              76,
+              79,
+              83,
+              69,
+              68,
+              34,
+              44,
+              34,
+              97,
+              116,
+              116,
+              101,
+              109,
+              112,
+              116,
+              115,
+              34,
+              58,
+              49,
+              48,
+              125,
+              44,
+              34,
+              117,
+              116,
+              105,
+              108,
+              105,
+              115,
+              97,
+              116,
+              101,
+              117,
+              114,
+              115,
+              34,
+              58,
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              101,
+              34,
+              58,
+              34,
+              79,
+              80,
+              69,
+              78,
+              34,
+              44,
+              34,
+              97,
+              116,
+              116,
+              101,
+              109,
+              112,
+              116,
+              115,
+              34,
+              58,
+              50,
+              48,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 136
+        },
+        "id": "7ba6d371-3d89-4dbf-b323-022c44487028",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "utilisateurs.state",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b50dd545-fd65-4279-9b4b-825ee8261513",
+          "length": 5,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "2171b1bf-6c59-4ead-8ee4-3eb9c8430a6d"
+        },
+        "item": {
+          "id": "3117e84b-a991-4913-9585-7453e4790b84",
+          "name": "Aucune affectation locale après refus",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "8090",
+              "path": [
+                "api",
+                "interventions"
+              ],
+              "host": [
+                "localhost"
+              ],
+              "query": [
+                {
+                  "key": "alertId",
+                  "value": "{{idCold}}"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "8c08fb1f-2972-437c-b76e-ad65e2c73f60",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Liste vide\", () => { pm.expect(pm.response.json()).to.eql([]); });"
+                ],
+                "_lastExecutionId": "fedf9191-1e2f-4746-b89d-c4b18155af45"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "8090",
+            "path": [
+              "api",
+              "interventions"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [
+              {
+                "key": "alertId",
+                "value": "7"
+              }
+            ],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "f22a8ac9-f593-4891-a4dc-7dcd140cf4b8",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:8090",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "818c7e29-62f8-40f6-9a88-16d33fbd268b",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "transfer-encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sun, 06 Dec 2026 12:58:01 GMT"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 12,
+          "responseSize": 2
+        },
+        "id": "3117e84b-a991-4913-9585-7453e4790b84",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Liste vide",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 295
+    },
+    "failures": [],
+    "error": null
+  }
+}

@@ -1,0 +1,43 @@
+﻿TELE-CARE | Dix minutes, une seule alerte
+========================================
+Objectif : suivre le même numéro depuis son déclenchement jusqu’au compte rendu et aux deux messages reçus par Nora. Préférer le mode Compose pour pouvoir arrêter un seul composant avec une commande.
+
+AVANT DE SUSPENDRE LA VM
+1. Depuis Tele-Care, lancer .\telecare.cmd docker 6 puis .\telecare.cmd test-docker 6. Attendre la fin du scénario, y compris le redémarrage des services. Conserver le dernier dossier .execution\preuves-… ; vérifier les résultats de cette VM.
+2. Choisir un nouveau suffixe ESSAI propre à la soutenance. Dans Postman Guest, faire uniquement A01 à A06 de POSTMAN-GUEST.txt. Noter B, C, U, S, P sur papier. Garder l’alerte à créer pour le direct. Dans le JSON A07, remplacer B et P et préparer une clé nouvelle.
+3. Préparer les onglets Postman A07, A09, A10, A11, A12, A15 et A16. Garder <A> et <I> visibles là où il faudra coller le véritable numéro. Ouvrir le SVG des classes et celui de l’architecture V6 dans Edge. Ouvrir Eureka :8761, Config :8888/service-alertes/default, RabbitMQ :15672 sur la file telecare.notifications et Mailpit :8025 filtré par l’email de Nora pour cet essai.
+4. Garder IntelliJ ouvert sur jalon_6/pom.xml. Préparer AlertService.java, InterventionService.java, Remote.java et NotificationConsumer.java. Ouvrir PowerShell dans Tele-Care\jalon_6. Taper docker compose ps. Suspendre la VM lorsque la pile est saine et le consommateur en marche.
+
+AU RESUME : PREMIER CONTRÔLE
+    Invoke-RestMethod http://localhost:8090/api/beneficiaries/B
+Remplacer B par le vrai numéro avant Entrée. Le nom de Malika et l’ID B doivent apparaître. Puis docker compose ps. Ouvrir Eureka et vérifier que les cinq services métier, la Gateway et notification sont UP. Si Docker vient seulement de reprendre, attendre sa disponibilité puis lancer docker compose up -d --wait. Une liste renvoyée par une vraie route métier confirme le routage.
+
+00:00–01:00 | CONCEPTION
+Afficher le diagramme de classes puis l’architecture. « Les astreintes fournissent le planning. Les interventions décident de l’affectation. » Indiquer les cinq bases et la Gateway sur 8090.
+
+01:00–02:00 | DÉCOUVERTE ET CONFIGURATION
+Montrer les inscriptions dans Eureka, puis les deux sources du Config Server. Ouvrir :8083/preuve/config et lire site + mission. Afficher Malika en accès direct (:8082) et par la Gateway (:8090).
+
+02:00–03:15 | UNE CRÉATION
+Envoyer A07, noter A. Afficher DECLENCHEE. Renvoyer le même onglet : même id. En A09, envoyer une gravité différente avec la même clé : 409. Coller A dans A10, tenter la résolution : 409. Mailpit filtré sur Nora est encore vide pour A.
+
+03:15–04:45 | AFFECTER PENDANT LA PAUSE DU CONSOMMATEUR
+Dans le terminal du jalon : docker compose stop service-notification
+En A11, remplacer <A> et <U>, envoyer, noter I. Ouvrir A12 : PRISE_EN_CHARGE, contact Nora, protocole CHUTE et assistant Sami. Dans RabbitMQ, attendre Ready ≥ 1, Consumers = 0. Montrer la boîte de Nora vide pour A.
+
+04:45–06:00 | PREMIER EMAIL
+    docker compose start service-notification
+Actualiser Mailpit, ouvrir PRISE_EN_CHARGE, montrer le destinataire. Dans Postman, montrer que la seconde affectation A14 est refusée avec 409.
+
+06:00–07:30 | ARRIVÉE ET CLÔTURE
+Coller I dans A15 et A16. Envoyer l’heure d’arrivée, puis le compte rendu. Renvoyer A12 : statut RESOLUE et compte rendu identique à celui de l’intervention. Ouvrir le second email. Laisser à l’écran les deux sujets portant A.
+
+07:30–09:00 | PANNE
+Le GET du dossier vient d’amorcer son cache. Dans le terminal : docker compose stop service-beneficiaires
+Renvoyer A12 : source CACHE et date observeLe. Dupliquer A07, lui donner une NOUVELLE clé ESSAI-verification-panne et l’envoyer : 503. Cette création refusée préserve l’unique alerte présentée. Refaire l’appel rapidement pour afficher l’état OPEN sur :8083/preuve/circuits.
+
+09:00–10:00 | REPRISE ET PREUVES
+    docker compose start service-beneficiaires
+Attendre son état sain puis six secondes. Renvoyer A12 et montrer source DIRECT. Si le redémarrage prend plus de temps sur la VM, ouvrir VALIDATION/V6/PREUVES-HTTP.txt au scénario « Récupération et débit » pendant le démarrage. Montrer la séquence 429 → 200 et le résumé réel des assertions. Terminer sur la même alerte résolue et les deux emails.
+
+En mode IntelliJ, les commandes stop/start de la démonstration se remplacent par le carré rouge puis le triangle vert du seul service concerné. Les validations de panne complète et de cache vide sont disponibles séparément dans les rapports, sans créer une seconde alerte pendant les dix minutes.

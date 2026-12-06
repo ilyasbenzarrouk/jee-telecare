@@ -1,0 +1,82 @@
+﻿TELE-CARE | Prise en main sur Windows 10
+=====================================
+Prévoir un premier démarrage avec Internet pour Maven, npm et les images Docker. Les données utilisées en démonstration sont fictives. Les commandes ci-dessous sont pour PowerShell Windows.
+
+1. EXTRAIRE
+Créer C:\PFM dans l’Explorateur. Clic droit sur le ZIP → Extraire tout… → C:\PFM.
+Ouvrir le dossier Tele-Care qui contient README.md, telecare.cmd, jalon_init et jalon_6.
+Cliquer dans la barre d’adresse de CE dossier, taper powershell et appuyer sur Entrée.
+Première commande :
+    .\telecare.cmd diagnostic 6
+Le diagnostic affiche les outils et les ports. « arrêté » est normal avant de lancer les services.
+
+2. PRÉPARER LES OUTILS UNE FOIS
+Installer un JDK 17, par exemple Eclipse Temurin 17 x64 (JDK), puis Apache Maven 3.9.x, Git pour Windows, Node.js avec npm, IntelliJ IDEA et Postman Desktop. Pour Maven, extraire l’archive binaire, puis ajouter son dossier bin au PATH Windows. Définir JAVA_HOME sur le dossier du JDK. Fermer et rouvrir PowerShell après une modification du PATH.
+    java -version
+    javac -version
+    mvn -version
+    git --version
+    node -v
+    npm.cmd install -g newman@6.2.1
+    newman.cmd -v
+Vérifier que mvn -version affiche bien Java 17. Si newman.cmd est introuvable, ajouter le chemin donné par npm.cmd prefix -g au PATH utilisateur et rouvrir PowerShell.
+Pour V5 et V6, ouvrir Docker Desktop en mode conteneurs Linux et attendre que le moteur soit prêt :
+    docker version
+    docker compose version
+La commande docker version doit afficher la partie Server. En VM, la virtualisation imbriquée doit être disponible pour le moteur Docker Desktop. Conserver une marge mémoire pour les neuf JVM et IntelliJ. La Gateway du projet utilise 8090.
+
+3. CHOISIR SON JALON
+Init : ouvrir jalon_init\README.md, diagrammes\classes.svg et diagrammes\architecture.svg ; il s’agit d’une présentation de conception.
+V1 à V6 : un seul jalon actif à la fois. Dans IntelliJ → File → Open → C:\PFM\Tele-Care\jalon_N\pom.xml → Open as Project. File → Project Structure → Project SDK → 17. Dans l’onglet Maven, cliquer sur Reload All Maven Projects. Les cinq services métier apparaissent dès V1. Les services d’infrastructure s’ajoutent aux jalons suivants.
+
+4. LANCER ET TESTER CHAQUE VERSION
+Depuis C:\PFM\Tele-Care, exécuter les trois lignes du jalon choisi. Attendre le retour de l’invite après chaque ligne.
+    .\telecare.cmd start 1
+    .\telecare.cmd test 1
+    .\telecare.cmd stop 1
+Remplacer le 1 par 2, puis 3, puis 4, puis 5 et enfin 6, en arrêtant chaque version avant la suivante.
+V1 : GET http://localhost:8082/api/beneficiaries → 200 et tableau.
+V2 : ouvrir http://localhost:8761 ; puis GET http://localhost:8090/api/beneficiaries. Comparer un ID créé en accès direct puis par la Gateway.
+V3 : GET http://localhost:8888/service-alertes/default → propertySources et version Git. GET http://localhost:8083/preuve/config → site et mission.
+V4 : POST et GET de la fiche POSTMAN-GUEST.txt. Montrer l’alerte enrichie et le refus d’une double affectation.
+V5 : ouvrir http://localhost:15672 (telecare / telecare-demo) et http://localhost:8025. Le lanceur démarre RabbitMQ et Mailpit dans Docker.
+V6 : observer aussi http://localhost:8083/preuve/circuits et les essais 12 à 16 dans postman. Le test arrête et redémarre temporairement le consommateur, puis les services bénéficiaires et utilisateurs. Pour ce mode automatique, démarrer tous les services Java avec le même lanceur.
+Les rapports de VOTRE VM se trouvent dans jalon_N\.execution\preuves-<date-heure>. Le ZIP contient séparément les preuves obtenues avant livraison dans VALIDATION.
+
+5. DÉMARRER SERVICE PAR SERVICE
+Depuis le dossier racine, taper d’abord :
+    .\telecare.cmd build 6
+    .\telecare.cmd infra 6
+Puis, dans le même PowerShell, exécuter chaque commande et attendre que la vérification HTTP réussisse :
+    .\telecare.cmd one 6 config-server
+    .\telecare.cmd one 6 eureka-server
+    .\telecare.cmd one 6 service-beneficiaires
+    .\telecare.cmd one 6 service-utilisateurs
+    .\telecare.cmd one 6 service-astreintes
+    .\telecare.cmd one 6 service-alertes
+    .\telecare.cmd one 6 service-interventions
+    .\telecare.cmd one 6 api-gateway
+    .\telecare.cmd one 6 service-notification
+Pour un jalon plus ancien, remplacer 6 par son numéro et suivre uniquement la liste de modules de son README. V1 comporte les cinq services métier. V2 ajoute Eureka et Gateway. V3 ajoute Config Server. V4 conserve ces huit applications. V5 et V6 en ont neuf.
+Pour utiliser les triangles verts d’IntelliJ, effectuer build et infra, puis ouvrir la classe Application du module dans l’arbre Project. Cliquer sur ▶ à côté de main et choisir Run. Répéter dans l’ordre ci-dessus. Ouvrir Run → Edit Configurations et choisir le dossier jalon_N comme Working directory pour toutes les configurations. Les journaux affichent « Started Application ». Un GET /actuator/health sur le port du module vérifie ensuite son état. Arrêter les applications lancées dans IntelliJ avec le carré rouge. Pour tester manuellement en mode Guest, suivre le guide Postman.
+
+6. V6 ENTIÈREMENT DANS DOCKER
+Arrêter les services démarrés dans IntelliJ, ou taper .\telecare.cmd stop 6 pour ceux du lanceur. Ouvrir Docker Desktop.
+    .\telecare.cmd docker 6
+    .\telecare.cmd test-docker 6
+Le premier appel compile tous les JAR, construit les images puis attend l’état sain des applications. Le deuxième rejoue Newman, y compris les pannes réelles. Pour consulter l’état :
+    cd .\jalon_6
+    docker compose ps
+    docker compose logs --tail=50 service-alertes
+    cd ..
+    .\telecare.cmd stop-docker 6
+Les volumes nommés conservent les bases, le courtier et les emails entre deux présentations.
+
+7. EN CAS DE BLOCAGE
+• Commande introuvable : relancer diagnostic et vérifier le PATH, puis rouvrir PowerShell.
+• Port occupé : Get-NetTCPConnection -LocalPort 8090 -State Listen puis Get-Process -Id NUMERO. Si c’est le jalon précédent, utiliser sa commande stop ou stop-docker. Si c’est une exécution IntelliJ, l’arrêter dans Run. Ne terminer aucun processus dont le rôle est inconnu.
+• Route 503 juste après démarrage : ouvrir Eureka, attendre les instances UP et réessayer la vraie route. En V6, vérifier les circuits si l’erreur suit une panne volontaire.
+• Base H2 verrouillée : deux instances du même service utilisent le même dossier. Arrêter l’ancienne instance, puis relancer.
+• Config Server introuvable : ouvrir http://localhost:8888/service-alertes/default et vérifier le dossier de travail. Config Server cherche config-repo dans le jalon ou son parent. TELE_CONFIG_DIR accepte un chemin absolu.
+• Le démarrage expire : consulter jalon_N\.execution\NOM-DU-SERVICE.log et .err, ou docker compose logs NOM-DU-SERVICE. Pour une modification du code, arrêter le jalon, exécuter build, puis start.
+• Conserver les données. Pour refaire la démo, prendre un nouveau suffixe d’essai et réutiliser seulement les nouveaux ID renvoyés.

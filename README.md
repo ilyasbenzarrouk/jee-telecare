@@ -2,7 +2,7 @@
 
 Une bénéficiaire signale une chute. La permanence retrouve son dossier et son contact de confiance, vérifie le protocole, puis affecte un assistant disponible. Son arrivée et son compte rendu mettent fin à l’intervention. Le contact reçoit un avis à la prise en charge et un autre à la résolution. Tous les exemples sont fictifs.
 
-**Version disponible dans cet instantané Git : RabbitMQ et messagerie SMTP (v5.0).** Chaque répertoire contient son propre projet. Pour la soutenance finale, ouvrir `jalon_6/pom.xml` dans IntelliJ. Pour la conception, ouvrir [le modèle métier](jalon_init/diagrammes/classes.svg) et [l’architecture cible](jalon_init/diagrammes/architecture.svg) dans un navigateur.
+**Version disponible dans cet instantané Git : Résilience et limitation de débit (v6.0).** Chaque répertoire contient son propre projet. Pour la soutenance finale, ouvrir `jalon_6/pom.xml` dans IntelliJ. Pour la conception, ouvrir [le modèle métier](jalon_init/diagrammes/classes.svg) et [l’architecture cible](jalon_init/diagrammes/architecture.svg) dans un navigateur.
 
 | Jalon | Contenu | Dossier |
 |---|---|---|
@@ -12,6 +12,7 @@ Une bénéficiaire signale une chute. La permanence retrouve son dossier et son 
 | V3 | Configuration Git centralisée | [jalon_3](jalon_3/README.md) |
 | V4 | Alerte et intervention par OpenFeign | [jalon_4](jalon_4/README.md) |
 | V5 | RabbitMQ et messagerie SMTP | [jalon_5](jalon_5/README.md) |
+| V6 | Résilience et limitation de débit | [jalon_6](jalon_6/README.md) |
 
 ## Repères métier
 
@@ -34,3 +35,13 @@ Le modèle conserve les attributs de la fiche 9. `Contact.email`, `Contact.confi
 ## Sources pédagogiques
 
 [Fiche officielle, ouvrir « Fiche 9 — Tele-Care »](https://sites.google.com/view/khalil-salim/projets-en-microservice) · [Exemple technique tp-ms-ecom](https://github.com/salimk/tp-ms-ecom).
+
+## Commencer sur Windows 10
+
+Depuis le dossier contenant ce README, ouvrir PowerShell et saisir `.\telecare.cmd diagnostic 6`. Suivre ensuite [le tutoriel Windows](TUTORIEL-A-Z-WINDOWS10.txt). La [fiche Postman Guest](POSTMAN-GUEST.txt) contient les URL et JSON à saisir. Le [scénario de dix minutes](DEMO-SOUTENANCE.txt) et la [fiche des 20 critères](FICHE-PROF-20-CRITERES.txt) accompagnent la présentation.
+
+[Résultats réels, méthode et limites](VALIDATION/BILAN.md). Les rapports JSON Newman contiennent les corps de réponse. Les fichiers PREUVES-HTTP.txt les décodent pour une lecture directe.
+
+## Historique
+
+`git tag --list` montre v0.0 à v6.0. Pour explorer une étape sans modifier ce dossier, utiliser par exemple `git worktree add --detach ..\Tele-Care-V4 v4.0`, puis ouvrir `..\Tele-Care-V4\jalon_4\pom.xml`. Chaque commit ajoute le jalon correspondant et conserve ses archives précédentes.

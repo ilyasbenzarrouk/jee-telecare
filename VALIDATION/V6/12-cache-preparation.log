@@ -1,0 +1,40 @@
+(node:1070) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Préparer le cache
+
+Root Alerte sans lecture enrichie
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 82ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Amorcer cache
+  GET http://localhost:8090/api/alerts/5/detail [200 OK, 1.11kB, 88ms]
+  Pass  HTTP 200
+  Pass  source
+
+Root Compter les appels avant panne
+  GET http://localhost:8083/preuve/circuits [200 OK, 310B, 11ms]
+  Pass  HTTP 200
+  Pass  Compteur disponible
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                 3 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                 3 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 0 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                 6 |                0 |
+------------------------------------------------------------------
+| total run duration: 268ms                                      |
+------------------------------------------------------------------
+| total data received: 1.3kB (approx)                            |
+------------------------------------------------------------------
+| average response time: 60ms [min: 11ms, max: 88ms, s.d.: 34ms] |
+------------------------------------------------------------------

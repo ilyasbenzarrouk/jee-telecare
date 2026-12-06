@@ -1,0 +1,30 @@
+(node:876) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Courriels du parcours
+
+Root Deux messages SMTP pour la même alerte
+  GET http://localhost:8025/api/v1/search?query=to%3Anora%2Ba3090717-8a32-430b-a948-09fccad536c9%40example.test [200 OK, 967B, 24ms]
+  Pass  HTTP 200
+  Pass  Avis exacts au contact de confiance
+
+-----------------------------------------------------------------
+|                         |         executed |           failed |
+--------------------------+------------------+-------------------
+|              iterations |                1 |                0 |
+--------------------------+------------------+-------------------
+|                requests |                1 |                0 |
+--------------------------+------------------+-------------------
+|            test-scripts |                1 |                0 |
+--------------------------+------------------+-------------------
+|      prerequest-scripts |                1 |                0 |
+--------------------------+------------------+-------------------
+|              assertions |                2 |                0 |
+-----------------------------------------------------------------
+| total run duration: 2s                                        |
+-----------------------------------------------------------------
+| total data received: 544B (approx)                            |
+-----------------------------------------------------------------
+| average response time: 24ms [min: 24ms, max: 24ms, s.d.: 0µs] |
+-----------------------------------------------------------------

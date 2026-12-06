@@ -1,0 +1,115 @@
+(node:737) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Découverte et routes
+
+Root Registre Eureka
+  GET http://localhost:8761/eureka/apps [200 OK, 1.41kB, 46ms]
+  Pass  HTTP 200
+  Pass  Cinq noms enregistrés
+
+Root Données de routage Beneficiary
+  POST http://localhost:8090/api/beneficiaries [201 Created, 255B, 18ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Données de routage User
+  POST http://localhost:8090/api/users [201 Created, 245B, 15ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Données de routage Contact
+  POST http://localhost:8090/api/contacts [201 Created, 289B, 21ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Données de routage Protocol
+  POST http://localhost:8090/api/protocols [201 Created, 199B, 21ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Données de routage Shift
+  POST http://localhost:8090/api/shifts [201 Created, 205B, 30ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Alerte pour le routage
+  POST http://localhost:8090/api/alerts [201 Created, 273B, 269ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Intervention pour le routage
+  POST http://localhost:8090/api/interventions/drafts [201 Created, 217B, 779ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Accès direct Beneficiary
+  GET http://localhost:8082/api/beneficiaries/2 [200 OK, 298B, 8ms]
+  Pass  HTTP 200
+  Pass  Identifiant et corps du service
+
+Root Via Gateway Beneficiary
+  GET http://localhost:8090/api/beneficiaries/2 [200 OK, 250B, 21ms]
+  Pass  HTTP 200
+  Pass  Données identiques
+
+Root Accès direct Protocol
+  GET http://localhost:8083/api/protocols/2 [200 OK, 242B, 16ms]
+  Pass  HTTP 200
+  Pass  Identifiant et corps du service
+
+Root Via Gateway Protocol
+  GET http://localhost:8090/api/protocols/2 [200 OK, 194B, 16ms]
+  Pass  HTTP 200
+  Pass  Données identiques
+
+Root Accès direct Intervention
+  GET http://localhost:8084/api/interventions/1 [200 OK, 260B, 23ms]
+  Pass  HTTP 200
+  Pass  Identifiant et corps du service
+
+Root Via Gateway Intervention
+  GET http://localhost:8090/api/interventions/1 [200 OK, 212B, 16ms]
+  Pass  HTTP 200
+  Pass  Données identiques
+
+Root Accès direct User
+  GET http://localhost:8081/api/users/2 [200 OK, 288B, 8ms]
+  Pass  HTTP 200
+  Pass  Identifiant et corps du service
+
+Root Via Gateway User
+  GET http://localhost:8090/api/users/2 [200 OK, 240B, 14ms]
+  Pass  HTTP 200
+  Pass  Données identiques
+
+Root Accès direct Shift
+  GET http://localhost:8086/api/shifts/2 [200 OK, 248B, 7ms]
+  Pass  HTTP 200
+  Pass  Identifiant et corps du service
+
+Root Via Gateway Shift
+  GET http://localhost:8090/api/shifts/2 [200 OK, 200B, 14ms]
+  Pass  HTTP 200
+  Pass  Données identiques
+
+-------------------------------------------------------------------
+|                         |          executed |            failed |
+--------------------------+-------------------+--------------------
+|              iterations |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|                requests |                18 |                 0 |
+--------------------------+-------------------+--------------------
+|            test-scripts |                18 |                 0 |
+--------------------------+-------------------+--------------------
+|      prerequest-scripts |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|              assertions |                36 |                 0 |
+-------------------------------------------------------------------
+| total run duration: 1654ms                                      |
+-------------------------------------------------------------------
+| total data received: 3.1kB (approx)                             |
+-------------------------------------------------------------------
+| average response time: 74ms [min: 7ms, max: 779ms, s.d.: 180ms] |
+-------------------------------------------------------------------

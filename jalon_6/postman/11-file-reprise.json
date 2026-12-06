@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "Tele-Care V6 · Reprise SMTP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Avis différé livré",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8025/api/v1/search?query=to%3Anora%2B{{run}}%40example.test"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 2000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avis exacts au contact de confiance\", () => { const id=pm.environment.get(\"idQueue\"); const msgs=pm.response.json().messages.filter(x=>x.Subject.startsWith(\"Tele-Care | Alerte \"+id+\" | \")); pm.expect(msgs.map(x=>x.Subject.split(\" | \").pop()).sort()).to.eql([\"PRISE_EN_CHARGE\"]); for (const m of msgs) pm.expect(m.To[0].Address).to.eql(\"nora+\"+pm.environment.get(\"run\")+\"@example.test\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arrivée",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idQueueI}}/arrive",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"heureArrivee\": \"2030-05-10T10:25:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clôture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idQueueI}}/close",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"compteRendu\": \"Retour à domicile confirmé.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deux avis après reprise",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8025/api/v1/search?query=to%3Anora%2B{{run}}%40example.test"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 2000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avis exacts au contact de confiance\", () => { const id=pm.environment.get(\"idQueue\"); const msgs=pm.response.json().messages.filter(x=>x.Subject.startsWith(\"Tele-Care | Alerte \"+id+\" | \")); pm.expect(msgs.map(x=>x.Subject.split(\" | \").pop()).sort()).to.eql([\"PRISE_EN_CHARGE\", \"RESOLUE\"]); for (const m of msgs) pm.expect(m.To[0].Address).to.eql(\"nora+\"+pm.environment.get(\"run\")+\"@example.test\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refus après clôture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/{{idQueueI}}/close",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"compteRendu\": \"Rapport différent\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Le refus laisse exactement deux avis",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8025/api/v1/search?query=to%3Anora%2B{{run}}%40example.test"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 2000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Avis exacts au contact de confiance\", () => { const id=pm.environment.get(\"idQueue\"); const msgs=pm.response.json().messages.filter(x=>x.Subject.startsWith(\"Tele-Care | Alerte \"+id+\" | \")); pm.expect(msgs.map(x=>x.Subject.split(\" | \").pop()).sort()).to.eql([\"PRISE_EN_CHARGE\", \"RESOLUE\"]); for (const m of msgs) pm.expect(m.To[0].Address).to.eql(\"nora+\"+pm.environment.get(\"run\")+\"@example.test\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

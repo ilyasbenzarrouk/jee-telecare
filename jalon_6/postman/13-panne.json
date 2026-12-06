@@ -1,0 +1,171 @@
+{
+  "info": {
+    "name": "Tele-Care V6 · Panne bénéficiaires",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Écriture stricte en panne",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-retry-after-recovery"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+              "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(503); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejeu connu pendant panne",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-alerte"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idA\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lecture de secours 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"source\", () => { pm.expect(pm.response.json().source).to.eql(\"CACHE\"); });",
+              "pm.test(\"dossier.alerte.id\", () => { pm.expect(pm.response.json().dossier.alerte.id).to.eql(Number(pm.environment.get(\"idA\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lecture de secours 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"source\", () => { pm.expect(pm.response.json().source).to.eql(\"CACHE\"); });",
+              "pm.test(\"dossier.alerte.id\", () => { pm.expect(pm.response.json().dossier.alerte.id).to.eql(Number(pm.environment.get(\"idA\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lecture de secours 3",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"source\", () => { pm.expect(pm.response.json().source).to.eql(\"CACHE\"); });",
+              "pm.test(\"dossier.alerte.id\", () => { pm.expect(pm.response.json().dossier.alerte.id).to.eql(Number(pm.environment.get(\"idA\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cache vide",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idCold}}/detail"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+              "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(503); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Circuit ouvert et tentatives répétées",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8083/preuve/circuits"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"beneficiaires.state\", () => { pm.expect(pm.response.json().beneficiaires.state).to.eql(\"OPEN\"); });",
+              "pm.test(\"Au moins deux tentatives sur un appel d\\u00e9faillant\", () => { pm.expect(pm.response.json().beneficiaires.attempts-Number(pm.environment.get(\"before\"))).to.be.at.least(4); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

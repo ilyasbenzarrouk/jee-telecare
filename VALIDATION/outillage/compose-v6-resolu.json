@@ -1,0 +1,626 @@
+{
+  "name": "telecare-v6",
+  "networks": {
+    "default": {
+      "name": "telecare-v6_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "api-gateway": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "api-gateway"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "api-gateway"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8090; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8090,
+          "published": "8090",
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "config-server": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "config-server"
+        }
+      },
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "INSTANCE_HOST": "config-server",
+        "TELE_CONFIG_DIR": "/opt/telecare/config-repo"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8888; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8888,
+          "published": "8888",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6/config-repo",
+          "target": "/opt/telecare/config-repo",
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ]
+    },
+    "eureka-server": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "eureka-server"
+        }
+      },
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "INSTANCE_HOST": "eureka-server"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8761; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8761,
+          "published": "8761",
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "mailpit": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "MP_DATABASE": "/data/mailpit.db"
+      },
+      "image": "axllent/mailpit:v1.22.3",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 1025,
+          "published": "1025",
+          "protocol": "tcp"
+        },
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8025,
+          "published": "8025",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "mail-data",
+          "target": "/data",
+          "volume": {}
+        }
+      ]
+    },
+    "rabbitmq": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "RABBITMQ_DEFAULT_PASS": "telecare-demo",
+        "RABBITMQ_DEFAULT_USER": "telecare"
+      },
+      "hostname": "rabbitmq",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "rabbitmq-diagnostics",
+          "-q",
+          "ping"
+        ],
+        "timeout": "6s",
+        "interval": "5s",
+        "retries": 30
+      },
+      "image": "rabbitmq:4.0.5-management",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 5672,
+          "published": "5672",
+          "protocol": "tcp"
+        },
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 15672,
+          "published": "15672",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "rabbit-data",
+          "target": "/var/lib/rabbitmq",
+          "volume": {}
+        }
+      ]
+    },
+    "service-alertes": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "service-alertes"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "rabbitmq": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "service-alertes",
+        "RABBIT_HOST": "rabbitmq",
+        "TELE_DATA_DIR": "/var/telecare"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8083; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8083,
+          "published": "8083",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data-service-alertes",
+          "target": "/var/telecare",
+          "volume": {}
+        }
+      ]
+    },
+    "service-astreintes": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "service-astreintes"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "service-astreintes",
+        "TELE_DATA_DIR": "/var/telecare"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8086; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8086,
+          "published": "8086",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data-service-astreintes",
+          "target": "/var/telecare",
+          "volume": {}
+        }
+      ]
+    },
+    "service-beneficiaires": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "service-beneficiaires"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "service-beneficiaires",
+        "TELE_DATA_DIR": "/var/telecare"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8082; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8082,
+          "published": "8082",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data-service-beneficiaires",
+          "target": "/var/telecare",
+          "volume": {}
+        }
+      ]
+    },
+    "service-interventions": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "service-interventions"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "service-interventions",
+        "TELE_DATA_DIR": "/var/telecare"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8084; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8084,
+          "published": "8084",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data-service-interventions",
+          "target": "/var/telecare",
+          "volume": {}
+        }
+      ]
+    },
+    "service-notification": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "service-notification"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "mailpit": {
+          "condition": "service_started",
+          "required": true
+        },
+        "rabbitmq": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "service-notification",
+        "RABBIT_HOST": "rabbitmq",
+        "SMTP_HOST": "mailpit",
+        "TELE_DATA_DIR": "/var/telecare"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8085; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8085,
+          "published": "8085",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data-service-notification",
+          "target": "/var/telecare",
+          "volume": {}
+        }
+      ]
+    },
+    "service-utilisateurs": {
+      "build": {
+        "context": "/workspace/scratch/78535bb310f0/Tele-Care/jalon_6",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "MODULE": "service-utilisateurs"
+        }
+      },
+      "command": null,
+      "depends_on": {
+        "config-server": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "eureka-server": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CONFIG_URL": "http://config-server:8888",
+        "EUREKA_URL": "http://eureka-server:8761/eureka/",
+        "INSTANCE_HOST": "service-utilisateurs",
+        "TELE_DATA_DIR": "/var/telecare"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-ec",
+          "exec 3\u003c\u003e/dev/tcp/127.0.0.1/8081; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' \u003e\u00263; head -1 \u003c\u00263 | grep -q ' 200 '"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 45,
+        "start_period": "20s"
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8081,
+          "published": "8081",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data-service-utilisateurs",
+          "target": "/var/telecare",
+          "volume": {}
+        }
+      ]
+    }
+  },
+  "volumes": {
+    "data-service-alertes": {
+      "name": "telecare-v6_data-service-alertes"
+    },
+    "data-service-astreintes": {
+      "name": "telecare-v6_data-service-astreintes"
+    },
+    "data-service-beneficiaires": {
+      "name": "telecare-v6_data-service-beneficiaires"
+    },
+    "data-service-interventions": {
+      "name": "telecare-v6_data-service-interventions"
+    },
+    "data-service-notification": {
+      "name": "telecare-v6_data-service-notification"
+    },
+    "data-service-utilisateurs": {
+      "name": "telecare-v6_data-service-utilisateurs"
+    },
+    "mail-data": {
+      "name": "telecare-v6_mail-data"
+    },
+    "rabbit-data": {
+      "name": "telecare-v6_rabbit-data"
+    }
+  }
+}

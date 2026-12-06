@@ -1,0 +1,40 @@
+(node:1280) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Tele-Care V6 · Retour du référentiel des assistants
+
+Root Affecter après reprise
+  POST http://localhost:8090/api/interventions [201 Created, 216B, 156ms]
+  Pass  HTTP 201
+  Pass  Identifiant généré
+
+Root Rejeu de l’affectation rétablie
+  POST http://localhost:8090/api/interventions [201 Created, 216B, 16ms]
+  Pass  HTTP 201
+  Pass  id
+
+Root Second circuit fermé
+  GET http://localhost:8084/preuve/circuits [200 OK, 302B, 9ms]
+  Pass  HTTP 200
+  Pass  utilisateurs.state
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                 3 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                 3 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                 6 |                0 |
+------------------------------------------------------------------
+| total run duration: 7.2s                                       |
+------------------------------------------------------------------
+| total data received: 328B (approx)                             |
+------------------------------------------------------------------
+| average response time: 60ms [min: 9ms, max: 156ms, s.d.: 67ms] |
+------------------------------------------------------------------

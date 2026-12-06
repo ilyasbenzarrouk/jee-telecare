@@ -1,0 +1,250 @@
+name: telecare-v6
+services:
+  rabbitmq:
+    image: rabbitmq:4.0.5-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: telecare
+      RABBITMQ_DEFAULT_PASS: telecare-demo
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 6s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.22.3
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mail-data:/data
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+  config-server:
+    build:
+      context: .
+      args:
+        MODULE: config-server
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      INSTANCE_HOST: config-server
+      TELE_CONFIG_DIR: /opt/telecare/config-repo
+    volumes:
+      - ./config-repo:/opt/telecare/config-repo
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8888; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  eureka-server:
+    build:
+      context: .
+      args:
+        MODULE: eureka-server
+    ports:
+      - "127.0.0.1:8761:8761"
+    environment:
+      INSTANCE_HOST: eureka-server
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8761; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  service-beneficiaires:
+    build:
+      context: .
+      args:
+        MODULE: service-beneficiaires
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      INSTANCE_HOST: service-beneficiaires
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      TELE_DATA_DIR: /var/telecare
+    volumes:
+      - data-service-beneficiaires:/var/telecare
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8082; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  service-alertes:
+    build:
+      context: .
+      args:
+        MODULE: service-alertes
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      INSTANCE_HOST: service-alertes
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      RABBIT_HOST: rabbitmq
+      TELE_DATA_DIR: /var/telecare
+    volumes:
+      - data-service-alertes:/var/telecare
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8083; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  service-interventions:
+    build:
+      context: .
+      args:
+        MODULE: service-interventions
+    ports:
+      - "127.0.0.1:8084:8084"
+    environment:
+      INSTANCE_HOST: service-interventions
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      TELE_DATA_DIR: /var/telecare
+    volumes:
+      - data-service-interventions:/var/telecare
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8084; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  service-utilisateurs:
+    build:
+      context: .
+      args:
+        MODULE: service-utilisateurs
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      INSTANCE_HOST: service-utilisateurs
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      TELE_DATA_DIR: /var/telecare
+    volumes:
+      - data-service-utilisateurs:/var/telecare
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  service-astreintes:
+    build:
+      context: .
+      args:
+        MODULE: service-astreintes
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      INSTANCE_HOST: service-astreintes
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      TELE_DATA_DIR: /var/telecare
+    volumes:
+      - data-service-astreintes:/var/telecare
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8086; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  api-gateway:
+    build:
+      context: .
+      args:
+        MODULE: api-gateway
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      INSTANCE_HOST: api-gateway
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8090; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+  service-notification:
+    build:
+      context: .
+      args:
+        MODULE: service-notification
+    ports:
+      - "127.0.0.1:8085:8085"
+    environment:
+      INSTANCE_HOST: service-notification
+      CONFIG_URL: http://config-server:8888
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      RABBIT_HOST: rabbitmq
+      SMTP_HOST: mailpit
+      TELE_DATA_DIR: /var/telecare
+    volumes:
+      - data-service-notification:/var/telecare
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8085; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 45
+      start_period: 20s
+volumes:
+  rabbit-data:
+  mail-data:
+  data-service-beneficiaires:
+  data-service-alertes:
+  data-service-interventions:
+  data-service-utilisateurs:
+  data-service-astreintes:
+  data-service-notification:

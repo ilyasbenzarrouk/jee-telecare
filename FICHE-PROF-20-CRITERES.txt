@@ -1,0 +1,122 @@
+﻿GRILLE DU PROFESSEUR | 20 LIGNES
+Les intitulés numérotés reprennent la colonne « Livrable attendu » de la première évaluation. Les chemins partent de Tele-Care. Dans IntelliJ, Ctrl+N recherche une classe par son nom ; en cas d’homonymie, choisir le module indiqué. Dans les URL, remplacer A, B ou I par le vrai numéro.
+
+01 | V0 | Architecture générale cohérente
+    Ouvrir      jalon_init/diagrammes/architecture.svg
+    Action      Ouvrir le SVG hors ligne et montrer la Gateway, les cinq métiers puis la chaîne RabbitMQ → notification → SMTP.
+    À l’écran   Les cinq noms et ports figurent dans le tableau central. Eureka, Config Server et notification ont chacun leur propre port.
+    À dire      « La Gateway reçoit les requêtes sur 8090. Les cinq services métier gardent leurs données. »
+
+02 | V0 | Diagramme de classes métier
+    Ouvrir      jalon_init/diagrammes/classes.svg
+    Action      Suivre Beneficiary–Contact puis Intervention → Alert et Intervention → Shift.
+    À l’écran   Les cadres portent le nom de leur service, les relations locales une multiplicité et les dépendances distantes un trait pointillé.
+    À dire      « L’astreinte possède le créneau. L’intervention possède le choix de l’assistant. »
+
+03 | V0 | Git et documentation à jour
+    Ouvrir      PowerShell dans Tele-Care et jalon_init/README.md
+    Action      Taper git log --oneline --decorate --first-parent puis git show v4.0:jalon_4/README.md.
+    À l’écran   Les sept tags v0.0 à v6.0 sont visibles ; le second appel affiche la documentation de V4.
+    À dire      « Chaque tag permet de retrouver les sources, les modules et le guide du jalon. »
+
+04 | V1 | Services, couches et BDD isolées
+    Ouvrir      jalon_1/pom.xml ; dans service-beneficiaires, BeneficiaryController.java, BeneficiaryService.java et BeneficiaryRepository.java
+    Action      Dans IntelliJ, développer les cinq modules. Comparer src/main/resources/application.properties des bénéficiaires et des utilisateurs.
+    À l’écran   Cinq modules Spring Boot, trois couches et deux noms de fichiers H2 distincts ; même principe pour les trois autres métiers.
+    À dire      « Le contrôleur valide le DTO, le service applique les règles et le repository accède à sa base. »
+
+05 | V1 | CRUD et validations métier
+    Ouvrir      jalon_1/service-beneficiaires : BeneficiaryInput.java ; POSTMAN-GUEST.txt, section B
+    Action      Créer un bénéficiaire, modifier son nom et envoyer un POST vide. Supprimer un dossier de test sans contact et relire son ID.
+    À l’écran   201, 200 avec le nouveau nom, 400 avec le champ fautif, 204 puis 404.
+    À dire      « La validation se produit à l’entrée et chaque réponse indique le résultat de l’opération. »
+
+06 | V1 | Tests API initiaux
+    Ouvrir      VALIDATION/V1/01-crud.log et 01-crud.newman.json
+    Action      Ouvrir le résumé en bas du journal puis chercher « DTO incomplet Contact ». Pour rejouer : .\telecare.cmd start 1 puis .\telecare.cmd test 1.
+    À l’écran   Le rapport conserve les codes, les assertions et les corps de réponse des cinq CRUD.
+    À dire      « Newman reprend les identifiants que le serveur vient de générer. »
+
+07 | V2 & V3 | Service de découverte
+    Ouvrir      http://localhost:8761 et jalon_2/eureka-server, classe Application
+    Action      Actualiser le tableau Instances currently registered with Eureka.
+    À l’écran   Dès V2, les cinq services métier et API-GATEWAY figurent UP. En V5/V6 s’y ajoute SERVICE-NOTIFICATION.
+    À dire      « Eureka associe chaque nom logique aux instances disponibles. »
+
+08 | V2 & V3 | Gateway et routage
+    Ouvrir      jalon_2/api-gateway/src/main/resources/application.properties ; VALIDATION/V2/PREUVES-HTTP.txt
+    Action      Repérer lb://service-beneficiaires. Reprendre un B existant et comparer GET http://localhost:8082/api/beneficiaries/B et http://localhost:8090/api/beneficiaries/B.
+    À l’écran   Même id et même profil. Le rapport 02-routes conserve aussi les quatre autres comparaisons.
+    À dire      « La Gateway découvre la cible avec son nom de service. »
+
+09 | V2 & V3 | Configurations centralisées
+    Ouvrir      jalon_3/config-repo/application.properties et service-alertes.properties ; Config Server :8888
+    Action      Ouvrir http://localhost:8888/service-alertes/default puis http://localhost:8083/preuve/config.
+    À l’écran   Deux propertySources, un hash Git ; côté client, site = Maison Safran V3 et mission = service-alertes (V6 affiche V6).
+    À dire      « Le même client expose la valeur globale et sa propre valeur reçues au démarrage. »
+
+10 | V4 | Feign et contrats DTO
+    Ouvrir      jalon_4/service-alertes : Dossiers.java, BeneficiaryView.java, Terrain.java ; service-interventions : Planning.java
+    Action      Dans IntelliJ, Ctrl+N puis Dossiers ; suivre le type de retour de get. Ouvrir Planning.available.
+    À l’écran   @FeignClient avec le nom logique, un chemin HTTP et des DTO typés.
+    À dire      « Le service connaît le contrat de son voisin et conserve uniquement ses identifiants. »
+
+11 | V4 | Validation inter-services (POST)
+    Ouvrir      jalon_4/service-interventions : InterventionService.java, méthode validate ; POSTMAN-GUEST.txt C03–C08
+    Action      Désactiver l’assistant ou décaler le créneau, puis tenter l’affectation. Rétablir l’assistant et le créneau.
+    À l’écran   422 avec le motif ; l’affectation correcte donne 201. Les refus de protocole et de bénéficiaire figurent en 04-parcours.
+    À dire      « Je vérifie l’alerte et le protocole, le rôle actif et la présence dans le planning à l’heure du déclenchement. »
+
+12 | V4 | Consultation enrichie (GET)
+    Ouvrir      jalon_4/service-alertes : AlertService.java, méthode detail ; onglet Postman A12
+    Action      GET http://localhost:8090/api/alerts/A/detail avec le vrai A.
+    À l’écran   La même réponse contient beneficiaire, contacts, protocole, intervention et assistant ; les identifiants correspondent aux objets créés.
+    À dire      « Une lecture reconstitue le dossier à partir des services responsables. »
+
+13 | V4 | Idempotence des écritures
+    Ouvrir      jalon_4/service-alertes : Idempotency.java et Receipt.java ; onglets Postman A07–A09
+    Action      Envoyer deux fois la création avec la même clé et le même corps. Remplacer la gravité en gardant la clé.
+    À l’écran   Le premier ID est renvoyé deux fois ; le changement de contenu produit 409.
+    À dire      « La clé, le condensat du contenu et l’ID sont enregistrés dans la transaction de création. »
+
+14 | V5 | Broker RabbitMQ configuré
+    Ouvrir      jalon_5/compose.yaml, jalon_5/diagrammes/architecture.svg et http://localhost:15672
+    Action      Ouvrir Queues and Streams → telecare.notifications ; identifiant telecare et mot de passe telecare-demo.
+    À l’écran   Le courtier écoute sur 5672, la console sur 15672 et la file durable porte le nom prévu.
+    À dire      « La file persiste indépendamment du processus qui envoie les emails. »
+
+15 | V5 | Service de notification et envoi d'email SMTP
+    Ouvrir      jalon_5/service-notification : NotificationConsumer.java ; Mailpit http://localhost:8025
+    Action      Ouvrir le message de prise en charge et afficher son destinataire et son sujet.
+    À l’écran   Le destinataire correspond au contact marqué confiance ; le sujet contient l’ID de l’alerte.
+    À dire      « Le consommateur transmet le message par SMTP à Mailpit sur le port 1025. »
+
+16 | V5 | Publication et Consommation asynchrone
+    Ouvrir      jalon_5/service-alertes : NotificationOutbox.java ; consoles RabbitMQ et Mailpit
+    Action      Arrêter uniquement service-notification. Affecter I. Attendre Ready ≥ 1 puis redémarrer le consommateur (guide Guest D).
+    À l’écran   Consumers = 0 avec un message Ready, puis consommation et apparition de l’email. Rapports 10-file-arretee et 11-file-reprise.
+    À dire      « Le serveur termine l’affectation pendant que le consommateur est arrêté. »
+
+17 | V5 | Déclenchement de notification
+    Ouvrir      jalon_5/service-alertes : AlertService.transition et NotificationOutbox.record ; Mailpit
+    Action      Sur A : tenter une résolution prématurée, affecter, arriver puis clôturer. Filtrer Mailpit sur le destinataire de cet essai.
+    À l’écran   Aucun avis pour le refus ; un sujet PRISE_EN_CHARGE et un sujet RESOLUE, pour la même alerte.
+    À dire      « L’intention d’envoi est transactionnelle. Le courtier ne reçoit que les événements validés. »
+
+18 | V6 | Retry et Circuit Breaker
+    Ouvrir      jalon_6/service-alertes et service-interventions : Remote.java ; http://localhost:8083/preuve/circuits et http://localhost:8084/preuve/circuits
+    Action      Ouvrir les rapports 13-panne et 15-panne-assistants. Rejouer avec .\telecare.cmd test-docker 6 sur la pile Compose.
+    À l’écran   Les compteurs attempts progressent, puis les circuits beneficiaires et utilisateurs passent OPEN ; après la reprise, CLOSED.
+    À dire      « Un échec temporaire autorise un second essai. Un circuit ouvert coupe les appels à la cible en panne. »
+
+19 | V6 | Fallback (strict et depuis cache)
+    Ouvrir      jalon_6/service-alertes : AlertService.detail et create ; POSTMAN-GUEST.txt E01–E06
+    Action      Lire A, arrêter les bénéficiaires, relire A puis tenter une création avec une clé neuve.
+    À l’écran   Lecture 200 avec source CACHE et observeLe ; création 503. Une alerte jamais lue en détail donne 503. Au retour, source DIRECT.
+    À dire      « La lecture peut rendre le dernier dossier connu. Une nouvelle écriture exige une vérification actuelle. »
+
+20 | V6 | Gestion d’erreur centralisée
+    Ouvrir      jalon_6/service-alertes : Errors.java annotée @RestControllerAdvice ; onglets Postman A09, E02
+    Action      Comparer les corps d’un conflit 409 et d’une indisponibilité 503. Ouvrir aussi le rapport 01-crud pour un 400 et un 404.
+    À l’écran   Les erreurs métier renvoient les mêmes champs status et detail, avec un motif compréhensible.
+    À dire      « Chaque API métier utilise un point unique de traduction entre ses erreurs et HTTP. »

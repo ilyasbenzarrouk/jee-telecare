@@ -1,0 +1,621 @@
+﻿POSTMAN DESKTOP GUEST | Tele-Care V6
+===================================
+Parcours principal : A01 à A18. Une seule alerte passe de DECLENCHEE à RESOLUE. Les sections B à E servent aux questions du professeur.
+
+OUVRIR POSTMAN
+Ouvrir Postman Desktop → utiliser le client léger / Continue without an account si l’écran de connexion apparaît. Cliquer sur + pour ouvrir une requête HTTP. À gauche de la barre d’adresse, choisir la méthode. Taper l’URL entière. Pour un JSON : Body → raw → choisir JSON. Sous Headers, vérifier Content-Type = application/json. Ajouter Idempotency-Key uniquement quand indiqué. Cliquer sur Send, lire le statut au-dessus du panneau de réponse puis Body → Pretty / JSON. Utiliser un nouvel onglet pour conserver une opération importante.
+Pour les GET et DELETE de cette fiche, choisir Body → none. En cas de changement d’onglet, vérifier la méthode et les headers avant Send.
+
+VOTRE FICHE D’IDENTIFIANTS
+Remplacer ESSAI partout par un suffixe nouveau, par exemple passage-0601-a. Noter sur papier :
+B = __________ bénéficiaire       C = __________ contact
+U = __________ assistant          S = __________ créneau
+P = __________ protocole          A = __________ alerte
+I = __________ intervention
+Les statuts de ce guide sont les résultats attendus pour la manipulation. Les réponses effectivement obtenues figurent dans VALIDATION.
+Les repères <B>, <A>… sont à remplacer intégralement, chevrons compris. Si la réponse donne « id » égal à 27 pour le bénéficiaire, remplacer <B> par 27 dans l’URL et dans le JSON numérique, sans guillemets. Ne jamais prendre l’ID d’un exemple imprimé ou celui d’une ancienne exécution. Garder la même chaîne ESSAI, la même clé et le même corps pour démontrer un rejeu.
+
+A | DÉMONSTRATION SUR UNE ALERTE
+
+A01  Créer le bénéficiaire
+    POST http://localhost:8090/api/beneficiaries
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Malika Safran",
+  "age": 78,
+  "adresse": "12 rue des Orangers (fictive)",
+  "pathologie": "Suivi fictif",
+  "telephone": "0600000000"
+}
+    Cliquer sur Send → 201. Vérifier : nom = Malika Safran. Noter id dans B.
+
+A02  Ajouter son contact de confiance
+    POST http://localhost:8090/api/contacts
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "nom": "Nora Safran",
+  "lien": "fille",
+  "telephone": "0600000001",
+  "email": "nora+ESSAI@example.test",
+  "confiance": true
+}
+    Cliquer sur Send → 201. Vérifier : beneficiaryId = B, confiance = true, email de Nora. Noter id dans C.
+
+A03  Créer l’assistant actif
+    POST http://localhost:8090/api/users
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Sami Atlas",
+  "email": "sami+ESSAI@example.test",
+  "role": "ASSISTANT",
+  "actif": true
+}
+    Cliquer sur Send → 201. Vérifier : role = ASSISTANT, actif = true. Noter id dans U.
+
+A04  Ouvrir la permanence de cet assistant
+    POST http://localhost:8090/api/shifts
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "assistantId": <U>,
+  "debut": "2030-05-10T08:00:00Z",
+  "fin": "2030-05-10T20:00:00Z"
+}
+    Cliquer sur Send → 201. Vérifier : assistantId = U ; noter id dans S.
+
+A05  Vérifier la présence à 10 h UTC
+    GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : le tableau contient le créneau S et assistantId = U.
+
+A06  Créer le protocole
+    POST http://localhost:8090/api/protocols
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "type": "CHUTE",
+  "etapes": "Appeler puis accompagner",
+  "niveauPriorite": 2
+}
+    Cliquer sur Send → 201. Vérifier : type = CHUTE ; noter id dans P.
+
+A07  Déclencher l’alerte
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-alerte
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "protocolId": <P>,
+  "type": "CHUTE",
+  "gravite": 2,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 201. Vérifier : statut = DECLENCHEE ; noter id dans A.
+
+A08  Rejouer la même création
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-alerte
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "protocolId": <P>,
+  "type": "CHUTE",
+  "gravite": 2,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 201. Vérifier : id est toujours A.
+
+A09  Réutiliser la clé avec un contenu différent
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-alerte
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "protocolId": <P>,
+  "type": "CHUTE",
+  "gravite": 4,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 409. Vérifier : detail mentionne la clé. L’alerte A garde sa gravité initiale.
+
+A10  Tenter la résolution prématurée
+    POST http://localhost:8090/api/alerts/<A>/resolve
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 409. Vérifier : le champ detail explique l’absence de clôture ou d’intervention.
+
+A11  Affecter l’intervention
+    POST http://localhost:8090/api/interventions
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-intervention
+    Body → raw → JSON :
+{
+  "alertId": <A>,
+  "assistantId": <U>
+}
+    Cliquer sur Send → 201. Vérifier : statut = AFFECTEE, alertId = A ; noter id dans I.
+
+A12  Lire le dossier en une requête
+    GET http://localhost:8090/api/alerts/<A>/detail
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : source = DIRECT ; sous dossier : alerte.statut = PRISE_EN_CHARGE, beneficiaire.id = B, protocole.id = P, intervention.id = I, assistant.id = U, contacts contient C.
+
+A13  Premier email
+    Navigateur → http://localhost:8025
+    Cliquer sur Refresh si nécessaire, puis sur « Tele-Care | Alerte A | PRISE_EN_CHARGE » (A est le numéro). Ouvrir le message et vérifier To = nora+ESSAI@example.test.
+
+A14  Empêcher une double affectation
+    POST http://localhost:8090/api/interventions
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-autre-intervention
+    Body → raw → JSON :
+{
+  "alertId": <A>,
+  "assistantId": <U>
+}
+    Cliquer sur Send → 409. Vérifier : une autre clé ne crée pas de seconde intervention pour A.
+
+A15  Enregistrer l’arrivée
+    POST http://localhost:8090/api/interventions/<I>/arrive
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "heureArrivee": "2030-05-10T10:15:00Z"
+}
+    Cliquer sur Send → 200. Vérifier : statut = SUR_PLACE, heureArrivee est renseignée.
+
+A16  Clôturer avec le compte rendu
+    POST http://localhost:8090/api/interventions/<I>/close
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "compteRendu": "Assistance terminée, contact prévenu."
+}
+    Cliquer sur Send → 200. Vérifier : statut = CLOTUREE et compteRendu correspond au texte saisi.
+
+A17  Constater la résolution
+    GET http://localhost:8090/api/alerts/<A>/detail
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : dossier.alerte.statut = RESOLUE, même compteRendu que dossier.intervention.compteRendu.
+
+A18  Second email
+    Navigateur → http://localhost:8025
+    Rechercher le numéro d’alerte ; ouvrir « Tele-Care | Alerte A | RESOLUE ». Les deux sujets concernent la même alerte et Nora est destinataire des deux.
+
+B | CRUD V1 ET RECHERCHES V2 / V3
+Pour tester V1 sur ses ports : arrêter V6, démarrer V1. Utiliser un autre ESSAI. Refaire cette section avec un dossier de test distinct de celui de la soutenance.
+
+B B.1  Bénéficiaire · créer
+    POST http://localhost:8082/api/beneficiaries
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Malika Safran",
+  "age": 78,
+  "adresse": "12 rue des Orangers (fictive)",
+  "pathologie": "Suivi fictif",
+  "telephone": "0600000000"
+}
+    Cliquer sur Send → 201. Vérifier : noter id dans B.
+
+B B.2  Bénéficiaire · lire
+    GET http://localhost:8082/api/beneficiaries/<B>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : id = B.
+
+B B.3  Bénéficiaire · modifier
+    PUT http://localhost:8082/api/beneficiaries/<B>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Malika Atelier",
+  "age": 78,
+  "adresse": "12 rue des Orangers (fictive)",
+  "pathologie": "Suivi fictif",
+  "telephone": "0600000000"
+}
+    Cliquer sur Send → 200. Vérifier : nom = Malika Atelier.
+
+B B.4  Bénéficiaire · données invalides
+    POST http://localhost:8082/api/beneficiaries
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{}
+    Cliquer sur Send → 400. Vérifier : detail indique un champ invalide.
+
+B C.1  Contact · créer
+    POST http://localhost:8082/api/contacts
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "nom": "Nora Safran",
+  "lien": "fille",
+  "telephone": "0600000001",
+  "email": "nora+ESSAI@example.test",
+  "confiance": true
+}
+    Cliquer sur Send → 201. Vérifier : noter id dans C.
+
+B C.2  Contact · lire
+    GET http://localhost:8082/api/contacts/<C>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : id = C.
+
+B C.3  Contact · modifier
+    PUT http://localhost:8082/api/contacts/<C>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "nom": "Nora Safran",
+  "lien": "proche",
+  "telephone": "0600000001",
+  "email": "nora+ESSAI@example.test",
+  "confiance": true
+}
+    Cliquer sur Send → 200. Vérifier : lien = proche.
+
+B C.4  Contact · données invalides
+    POST http://localhost:8082/api/contacts
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{}
+    Cliquer sur Send → 400. Vérifier : detail indique un champ invalide.
+
+B U.1  Assistant · créer
+    POST http://localhost:8081/api/users
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Sami Atlas",
+  "email": "sami+ESSAI@example.test",
+  "role": "ASSISTANT",
+  "actif": true
+}
+    Cliquer sur Send → 201. Vérifier : noter id dans U.
+
+B U.2  Assistant · lire
+    GET http://localhost:8081/api/users/<U>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : id = U.
+
+B U.3  Assistant · modifier
+    PUT http://localhost:8081/api/users/<U>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Sami Atelier",
+  "email": "sami+ESSAI@example.test",
+  "role": "ASSISTANT",
+  "actif": true
+}
+    Cliquer sur Send → 200. Vérifier : nom = Sami Atelier.
+
+B U.4  Assistant · données invalides
+    POST http://localhost:8081/api/users
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{}
+    Cliquer sur Send → 400. Vérifier : detail indique un champ invalide.
+
+B S.1  Astreinte · créer
+    POST http://localhost:8086/api/shifts
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "assistantId": <U>,
+  "debut": "2030-05-10T08:00:00Z",
+  "fin": "2030-05-10T20:00:00Z"
+}
+    Cliquer sur Send → 201. Vérifier : noter id dans S.
+
+B S.2  Astreinte · lire
+    GET http://localhost:8086/api/shifts/<S>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : id = S.
+
+B S.3  Astreinte · modifier
+    PUT http://localhost:8086/api/shifts/<S>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "assistantId": <U>,
+  "debut": "2030-05-10T08:00:00Z",
+  "fin": "2030-05-10T21:00:00Z"
+}
+    Cliquer sur Send → 200. Vérifier : fin = 2030-05-10T21:00:00Z.
+
+B S.4  Astreinte · données invalides
+    POST http://localhost:8086/api/shifts
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{}
+    Cliquer sur Send → 400. Vérifier : detail indique un champ invalide.
+
+B P.1  Protocole · créer
+    POST http://localhost:8083/api/protocols
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "type": "CHUTE",
+  "etapes": "Appeler puis accompagner",
+  "niveauPriorite": 2
+}
+    Cliquer sur Send → 201. Vérifier : noter id dans P.
+
+B P.2  Protocole · lire
+    GET http://localhost:8083/api/protocols/<P>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : id = P.
+
+B P.3  Protocole · modifier
+    PUT http://localhost:8083/api/protocols/<P>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "type": "CHUTE",
+  "etapes": "Appeler puis accompagner",
+  "niveauPriorite": 3
+}
+    Cliquer sur Send → 200. Vérifier : niveauPriorite = 3.
+
+B P.4  Protocole · données invalides
+    POST http://localhost:8083/api/protocols
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{}
+    Cliquer sur Send → 400. Vérifier : detail indique un champ invalide.
+
+Après avoir créé tous les objets de B, supprimer dans cet ordre :
+
+B C.5  Supprimer
+    DELETE http://localhost:8082/api/contacts/<C>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 204. Vérifier : corps vide.
+
+B C.6  Lire après suppression
+    GET http://localhost:8082/api/contacts/<C>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 404. Vérifier : status = 404 et detail indique la ressource absente.
+
+B B.5  Supprimer
+    DELETE http://localhost:8082/api/beneficiaries/<B>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 204. Vérifier : corps vide.
+
+B B.6  Lire après suppression
+    GET http://localhost:8082/api/beneficiaries/<B>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 404. Vérifier : status = 404 et detail indique la ressource absente.
+
+B S.5  Supprimer
+    DELETE http://localhost:8086/api/shifts/<S>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 204. Vérifier : corps vide.
+
+B S.6  Lire après suppression
+    GET http://localhost:8086/api/shifts/<S>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 404. Vérifier : status = 404 et detail indique la ressource absente.
+
+B U.5  Supprimer
+    DELETE http://localhost:8081/api/users/<U>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 204. Vérifier : corps vide.
+
+B U.6  Lire après suppression
+    GET http://localhost:8081/api/users/<U>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 404. Vérifier : status = 404 et detail indique la ressource absente.
+
+B P.5  Supprimer
+    DELETE http://localhost:8083/api/protocols/<P>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 204. Vérifier : corps vide.
+
+B P.6  Lire après suppression
+    GET http://localhost:8083/api/protocols/<P>
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 404. Vérifier : status = 404 et detail indique la ressource absente.
+
+V2 : démarrer le jalon 2. Créer des données fraîches sur les ports directs avec les corps de B, sans les supprimer. Créer aussi une alerte et une intervention sur 8083 et 8084 avec les corps de A07 et A11. Noter A et I. Pour chaque paire suivante, choisir GET, Body none, aucun header, cliquer Send dans chaque onglet. Attendu : 200 deux fois, JSON identique et même id.
+    http://localhost:8082/api/beneficiaries/<B>    puis    http://localhost:8090/api/beneficiaries/<B>
+    http://localhost:8083/api/protocols/<P>    puis    http://localhost:8090/api/protocols/<P>
+    http://localhost:8084/api/interventions/<I>    puis    http://localhost:8090/api/interventions/<I>
+    http://localhost:8081/api/users/<U>    puis    http://localhost:8090/api/users/<U>
+    http://localhost:8086/api/shifts/<S>    puis    http://localhost:8090/api/shifts/<S>
+
+B V3.1  Les deux sources
+    GET http://localhost:8888/service-alertes/default
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : propertySources contient service-alertes.properties et application.properties ; version identifie le commit.
+
+B V3.2  Les valeurs dans le processus
+    GET http://localhost:8083/preuve/config
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : mission = service-alertes ; site = Maison Safran V3 en V3, Maison Safran V6 en V6.
+
+C | REFUS MÉTIER, AVANT A11
+Faire ces manipulations après A07, avant la première affectation. Pour un rejeu complet, utiliser de nouveaux identifiants et un nouveau suffixe. Pour fabriquer un ID inexistant, créer puis supprimer un bénéficiaire de test sans contact (B B.1, B B.5) ; noter son id dans <ABSENT>. Conserver le vrai B du parcours.
+
+C01  Référence bénéficiaire absente
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-inconnu
+    Body → raw → JSON :
+{
+  "beneficiaryId": <ABSENT>,
+  "protocolId": <P>,
+  "type": "CHUTE",
+  "gravite": 2,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 422. Vérifier : detail indique une référence inconnue.
+
+C02  Type incompatible
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-type
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "protocolId": <P>,
+  "type": "MALAISE",
+  "gravite": 2,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 422. Vérifier : detail mentionne le protocole.
+
+C03  Désactiver temporairement U
+    PUT http://localhost:8090/api/users/<U>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Sami Atlas",
+  "email": "sami+ESSAI@example.test",
+  "role": "ASSISTANT",
+  "actif": false
+}
+    Cliquer sur Send → 200. Vérifier : actif = false.
+
+C04  Affecter un assistant inactif
+    POST http://localhost:8090/api/interventions
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-inactif
+    Body → raw → JSON :
+{
+  "alertId": <A>,
+  "assistantId": <U>
+}
+    Cliquer sur Send → 422. Vérifier : detail demande un assistant actif.
+
+C05  Rétablir U
+    PUT http://localhost:8090/api/users/<U>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "nom": "Sami Atlas",
+  "email": "sami+ESSAI@example.test",
+  "role": "ASSISTANT",
+  "actif": true
+}
+    Cliquer sur Send → 200. Vérifier : actif = true.
+
+C06  Déplacer le début de la permanence
+    PUT http://localhost:8090/api/shifts/<S>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "assistantId": <U>,
+  "debut": "2030-05-10T11:00:00Z",
+  "fin": "2030-05-10T20:00:00Z"
+}
+    Cliquer sur Send → 200. Vérifier : debut est postérieur à l’heure de l’alerte.
+
+C07  Affecter hors astreinte
+    POST http://localhost:8090/api/interventions
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-hors
+    Body → raw → JSON :
+{
+  "alertId": <A>,
+  "assistantId": <U>
+}
+    Cliquer sur Send → 422. Vérifier : detail indique hors astreinte.
+
+C08  Rétablir la permanence puis reprendre A11
+    PUT http://localhost:8090/api/shifts/<S>
+    Headers : Content-Type: application/json
+    Body → raw → JSON :
+{
+  "assistantId": <U>,
+  "debut": "2030-05-10T08:00:00Z",
+  "fin": "2030-05-10T20:00:00Z"
+}
+    Cliquer sur Send → 200. Vérifier : debut = 08:00 UTC.
+
+D | FILE EN ATTENTE, SANS IMPORT
+En V5/V6 avec Compose complet, ouvrir PowerShell dans jalon_5 ou jalon_6. Faire A01–A10 sur une nouvelle alerte. Lancer docker compose stop service-notification. Faire A11.
+
+D01  Prouver l’attente
+    Navigateur → http://localhost:15672
+    Identifiant telecare, mot de passe telecare-demo. Onglet Queues and Streams → telecare.notifications. Attendre une actualisation : Ready ≥ 1 et Consumers = 0. Dans Mailpit, aucun sujet pour cette nouvelle alerte. Relancer docker compose start service-notification ; Ready revient à 0 et l’email A13 arrive. Faire A14 à A18. En mode IntelliJ, utiliser le carré rouge et le triangle vert de service-notification.
+
+E | PANNE V6 ET LIMITATION DE DÉBIT
+Après A17, le dossier de A est en cache pour dix minutes dans service-alertes. Pour montrer le cache vide, créer une seconde alerte avec A07, une clé ESSAI-froide, et noter son ID <FROIDE>. Ne pas appeler /detail pour celle-ci. En PowerShell, depuis jalon_6 sous Compose complet : docker compose stop service-beneficiaires. En mode IntelliJ, arrêter seulement ce module.
+
+E01  Lecture déjà amorcée
+    GET http://localhost:8090/api/alerts/<A>/detail
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : source = CACHE, observeLe indique la date de la dernière lecture réussie.
+
+E02  Création avec une nouvelle clé
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-panne
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "protocolId": <P>,
+  "type": "CHUTE",
+  "gravite": 2,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 503. Vérifier : status = 503, detail mentionne bénéficiaires ou le circuit ouvert.
+
+E03  Consultation froide
+    GET http://localhost:8090/api/alerts/<FROIDE>/detail
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 503. Vérifier : aucun dossier local pour cette alerte.
+
+E04  État du circuit
+    GET http://localhost:8083/preuve/circuits
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : après trois appels défaillants rapprochés, beneficiaires.state = OPEN. Refaire E01/E02 si nécessaire.
+    Dans jalon_6, taper docker compose start service-beneficiaires. Attendre /actuator/health sur 8082, la route Gateway, puis au moins six secondes.
+
+E05  Reprendre les lectures
+    GET http://localhost:8090/api/alerts/<A>/detail
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : source = DIRECT. E04 affiche CLOSED après un essai réussi.
+
+E06  Rejouer la création précédemment refusée
+    POST http://localhost:8090/api/alerts
+    Headers : Content-Type: application/json | Idempotency-Key: ESSAI-panne
+    Body → raw → JSON :
+{
+  "beneficiaryId": <B>,
+  "protocolId": <P>,
+  "type": "CHUTE",
+  "gravite": 2,
+  "dateDeclenchement": "2030-05-10T10:00:00Z"
+}
+    Cliquer sur Send → 201. Vérifier : noter le nouvel id ; cliquer une seconde fois sur Send donne ce même id.
+
+E07  Quota de la Gateway
+    GET http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z
+    Headers : aucun à ajouter
+    Body → none.
+    Cliquer sur Send → 200. Vérifier : cliquer cinq fois rapidement dans la même fenêtre de deux secondes : cinquième réponse 429, header Retry-After = 2. Attendre plus de deux secondes et renvoyer : 200. Le lanceur exécute ce scénario au bon rythme.

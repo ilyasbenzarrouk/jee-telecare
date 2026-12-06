@@ -1,0 +1,437 @@
+{
+  "info": {
+    "name": "Tele-Care V6 · Découverte et routes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Registre Eureka",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8761/eureka/apps"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cinq noms enregistr\\u00e9s\", () => { for (const n of [\"service-beneficiaires\", \"service-alertes\", \"service-interventions\", \"service-utilisateurs\", \"service-astreintes\"]) pm.expect(pm.response.text().toLowerCase()).to.include(n); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Données de routage Beneficiary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/beneficiaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Malika Safran\", \"age\": 78, \"adresse\": \"12 rue des Orangers (fictive)\", \"pathologie\": \"Suivi fictif\", \"telephone\": \"0600000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.environment.set(\"run\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "pm.environment.set(\"missing\", 2147483647);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idB\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Données de routage User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nom\": \"Sami Atlas\", \"email\": \"sami+{{run}}@example.test\", \"role\": \"ASSISTANT\", \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idU\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Données de routage Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/contacts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"nom\": \"Nora Safran\", \"lien\": \"fille\", \"telephone\": \"0600000001\", \"email\": \"nora+{{run}}@example.test\", \"confiance\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idC\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Données de routage Protocol",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/protocols",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\": \"CHUTE\", \"etapes\": \"Appeler puis accompagner\", \"niveauPriorite\": 2}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idP\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Données de routage Shift",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8090/api/shifts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assistantId\": {{idU}}, \"debut\": \"2030-05-10T08:00:00Z\", \"fin\": \"2030-05-10T20:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idS\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alerte pour le routage",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-routesA"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idA\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Intervention pour le routage",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-routesI"
+          }
+        ],
+        "url": "http://localhost:8090/api/interventions/drafts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"alertId\": {{idA}}, \"assistantId\": {{idU}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idI\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accès direct Beneficiary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/api/beneficiaries/{{idB}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identifiant et corps du service\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idB\"))); pm.environment.set(\"direct\",JSON.stringify(pm.response.json())); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Via Gateway Beneficiary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/beneficiaries/{{idB}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Donn\\u00e9es identiques\", () => { pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.environment.get(\"direct\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accès direct Protocol",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8083/api/protocols/{{idP}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identifiant et corps du service\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idP\"))); pm.environment.set(\"direct\",JSON.stringify(pm.response.json())); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Via Gateway Protocol",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/protocols/{{idP}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Donn\\u00e9es identiques\", () => { pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.environment.get(\"direct\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accès direct Intervention",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8084/api/interventions/{{idI}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identifiant et corps du service\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idI\"))); pm.environment.set(\"direct\",JSON.stringify(pm.response.json())); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Via Gateway Intervention",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/interventions/{{idI}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Donn\\u00e9es identiques\", () => { pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.environment.get(\"direct\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accès direct User",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8081/api/users/{{idU}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identifiant et corps du service\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idU\"))); pm.environment.set(\"direct\",JSON.stringify(pm.response.json())); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Via Gateway User",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/users/{{idU}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Donn\\u00e9es identiques\", () => { pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.environment.get(\"direct\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accès direct Shift",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8086/api/shifts/{{idS}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identifiant et corps du service\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idS\"))); pm.environment.set(\"direct\",JSON.stringify(pm.response.json())); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Via Gateway Shift",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/{{idS}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Donn\\u00e9es identiques\", () => { pm.expect(JSON.stringify(pm.response.json())).to.eql(pm.environment.get(\"direct\")); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

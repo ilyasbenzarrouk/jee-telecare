@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "Tele-Care V6 · Récupération et débit",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Source directe de retour",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/alerts/{{idA}}/detail"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 7000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"source\", () => { pm.expect(pm.response.json().source).to.eql(\"DIRECT\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Circuit refermé",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8083/preuve/circuits"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"beneficiaires.state\", () => { pm.expect(pm.response.json().beneficiaires.state).to.eql(\"CLOSED\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Réessayer la création bloquée",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-retry-after-recovery"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Identifiant généré\", () => pm.expect(pm.response.json().id).to.be.above(0));",
+              "pm.environment.set(\"idRecovered\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejouer sans doublon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run}}-retry-after-recovery"
+          }
+        ],
+        "url": "http://localhost:8090/api/alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"beneficiaryId\": {{idB}}, \"protocolId\": {{idP}}, \"type\": \"CHUTE\", \"gravite\": 2, \"dateDeclenchement\": \"2030-05-10T10:00:00Z\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"id\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"idRecovered\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota recherche 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 2200);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota recherche 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota recherche 3",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota recherche 4",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota recherche 5",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota disponible à nouveau",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8090/api/shifts/available?at=2030-05-10T10:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(function () {}, 2300);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
