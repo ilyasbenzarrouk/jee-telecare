@@ -1,0 +1,30 @@
+digraph TeleCare {
+ graph [fontname="DejaVu Sans", bgcolor="#fbfaf5", pad="0.32", nodesep="0.42", ranksep="0.75", labelloc=t, fontsize=20, fontcolor="#183d3b"];
+ node [shape=box, style="rounded,filled", color="#517772", fillcolor="#ffffff", fontname="DejaVu Sans", fontsize=10, margin="0.15,0.10"];
+ edge [color="#517772", fontcolor="#345653", fontname="DejaVu Sans", fontsize=9, arrowsize=0.75];
+rankdir=LR; label="Tele-Care  /  Modèle métier";
+subgraph cluster_0 { label="service-beneficiaires"; fontsize=12; color="#abd1c8"; style="rounded";
+Beneficiary [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>Beneficiary</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">nom : String</TD></TR><TR><TD ALIGN="LEFT">age : Integer</TD></TR><TR><TD ALIGN="LEFT">adresse : String</TD></TR><TR><TD ALIGN="LEFT">pathologie : String</TD></TR><TR><TD ALIGN="LEFT">telephone : String</TD></TR></TABLE>>];
+Contact [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>Contact</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">beneficiaryId : Long</TD></TR><TR><TD ALIGN="LEFT">nom : String</TD></TR><TR><TD ALIGN="LEFT">lien : String</TD></TR><TR><TD ALIGN="LEFT">telephone : String</TD></TR><TR><TD ALIGN="LEFT">email : String</TD></TR><TR><TD ALIGN="LEFT">confiance : Boolean</TD></TR></TABLE>>];
+}
+subgraph cluster_1 { label="service-alertes"; fontsize=12; color="#abd1c8"; style="rounded";
+Protocol [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>Protocol</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">type : String</TD></TR><TR><TD ALIGN="LEFT">etapes : String</TD></TR><TR><TD ALIGN="LEFT">niveauPriorite : Integer</TD></TR></TABLE>>];
+Alert [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>Alert</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">beneficiaryId : Long</TD></TR><TR><TD ALIGN="LEFT">protocolId : Long</TD></TR><TR><TD ALIGN="LEFT">type : String</TD></TR><TR><TD ALIGN="LEFT">gravite : Integer</TD></TR><TR><TD ALIGN="LEFT">dateDeclenchement : Instant</TD></TR><TR><TD ALIGN="LEFT">statut : String</TD></TR><TR><TD ALIGN="LEFT">compteRendu : String</TD></TR></TABLE>>];
+}
+subgraph cluster_2 { label="service-interventions"; fontsize=12; color="#abd1c8"; style="rounded";
+Intervention [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>Intervention</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">alertId : Long</TD></TR><TR><TD ALIGN="LEFT">assistantId : Long</TD></TR><TR><TD ALIGN="LEFT">heureArrivee : Instant</TD></TR><TR><TD ALIGN="LEFT">compteRendu : String</TD></TR><TR><TD ALIGN="LEFT">statut : String</TD></TR></TABLE>>];
+}
+subgraph cluster_3 { label="service-utilisateurs"; fontsize=12; color="#abd1c8"; style="rounded";
+User [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>User</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">nom : String</TD></TR><TR><TD ALIGN="LEFT">email : String</TD></TR><TR><TD ALIGN="LEFT">role : String</TD></TR><TR><TD ALIGN="LEFT">actif : Boolean</TD></TR></TABLE>>];
+}
+subgraph cluster_4 { label="service-astreintes"; fontsize=12; color="#abd1c8"; style="rounded";
+Shift [shape=plain label=<<TABLE BGCOLOR="white" BORDER="1" CELLBORDER="0" COLOR="#517772" CELLPADDING="4"><TR><TD BGCOLOR="#dbeae2"><B>Shift</B></TD></TR><TR><TD ALIGN="LEFT">id : Long</TD></TR><TR><TD ALIGN="LEFT">assistantId : Long</TD></TR><TR><TD ALIGN="LEFT">debut : Instant</TD></TR><TR><TD ALIGN="LEFT">fin : Instant</TD></TR></TABLE>>];
+}
+Beneficiary -> Contact [dir=none,taillabel="1",headlabel="0..*",label="  contacts  "];
+Protocol -> Alert [dir=none,taillabel="1",headlabel="0..*",label="  encadre  "];
+Alert -> Beneficiary [style=dashed,taillabel="0..*",headlabel="1",label="beneficiaryId"];
+Intervention -> Alert [style=dashed,taillabel="0..1",headlabel="1",label="alertId"];
+Intervention -> User [style=dashed,taillabel="0..*",headlabel="1",label="assistantId"];
+Shift -> User [style=dashed,taillabel="0..*",headlabel="1",label="assistantId"];
+Intervention -> Shift [style=dashed, label="vérifie la permanence"];
+}

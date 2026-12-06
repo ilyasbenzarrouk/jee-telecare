@@ -1,0 +1,7 @@
+**/target/
+**/data/
+**/.execution/
+**/.idea/
+*.iml
+*.log.tmp
+.DS_Store

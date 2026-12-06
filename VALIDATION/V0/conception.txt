@@ -1,0 +1,4 @@
+Contrôles exécutés pendant la préparation du ZIP.
+jalon_init/diagrammes/architecture.svg : SVG autonome et XML lisible.
+jalon_init/diagrammes/classes.svg : SVG autonome et XML lisible.
+Init est un jalon de conception. 0 requête et 0 assertion Newman.
